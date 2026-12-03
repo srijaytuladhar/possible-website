@@ -299,13 +299,16 @@ export default function SolutionStageTemplate({
       {/* Sub-section Tabs Menu Bar */}
       {subSections && subSections.length > 1 && (
         <div className="w-full max-w-4xl mx-auto mb-14 sm:mb-16 scroll-mt-28">
-          <div className="grid grid-cols-1 sm:grid-cols-2 w-full shadow-xs rounded-xl overflow-hidden">
+          <div className="grid grid-cols-1 sm:grid-cols-2 w-full shadow-xs rounded-xl">
             {subSections.map((sub, sIdx) => {
               const tabId = sub.subSectionId || String(sIdx);
               const isActive = activeSubTab === tabId;
+              const isFirst = sIdx === 0;
+              const isLast = sIdx === subSections.length - 1;
               const displayLabel = (
                 sub.tabLabel || sub.subSectionTitle.replace(/^\d+\.\d+\s+/, "")
               ).toUpperCase();
+
               return (
                 <button
                   key={sIdx}
@@ -317,6 +320,10 @@ export default function SolutionStageTemplate({
                     }
                   }}
                   className={`relative py-4 sm:py-5 px-4 text-center uppercase text-[13px] sm:text-[14px] md:text-[15px] font-bold tracking-wider text-white transition-all duration-200 cursor-pointer select-none flex items-center justify-center active:scale-[0.99] ${
+                    isFirst ? "rounded-t-xl sm:rounded-tr-none sm:rounded-l-xl" : ""
+                  } ${
+                    isLast ? "rounded-b-xl sm:rounded-bl-none sm:rounded-r-xl" : ""
+                  } ${
                     isActive
                       ? "bg-secondary-blue brightness-100 z-10 shadow-md"
                       : "bg-[#008ea8] hover:bg-[#009ebd] hover:brightness-105 opacity-95 hover:opacity-100"
@@ -326,8 +333,7 @@ export default function SolutionStageTemplate({
 
                   {isActive && (
                     <span
-                      className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-x-[12px] border-x-transparent border-t-[10px] sm:border-x-[14px] sm:border-t-[12px] z-20 pointer-events-none"
-                      style={{ borderTopColor: "#00BBE2" }}
+                      className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-x-[12px] border-x-transparent border-t-[10px] sm:border-x-[14px] sm:border-t-[12px] border-t-secondary-blue z-20 pointer-events-none"
                       aria-hidden="true"
                     />
                   )}

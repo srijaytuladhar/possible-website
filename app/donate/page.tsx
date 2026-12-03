@@ -469,8 +469,8 @@ export default function DonatePage() {
       {/* Frequently Asked Questions Section */}
       <section className="mt-16 pt-12 border-t border-zinc-200/80 max-w-4xl mx-auto w-full">
         <div className="mb-10 text-center max-w-3xl mx-auto">
-          <h2 className="h1-hero text-zinc-950 mb-3 uppercase tracking-wide">
-            Donation FAQs
+          <h2 className="h1-hero text-zinc-950 mb-3 tracking-wide">
+            DONATION FAQs
           </h2>
         </div>
 

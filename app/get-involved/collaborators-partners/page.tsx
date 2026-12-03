@@ -8,7 +8,7 @@ export default function CollaboratorsPage() {
       {
         title: "Government and Multilateral",
         partners: [
-          "Ministry of Health and Food Safety (MoHFS), GoN",
+          "Ministry of Health and Food Safety (MoHFS), Government of Nepal (GoN)",
           "Department of Health Services, MoHFS, GoN",
           "Nursing and Social Security Division, DoHS, MoHFS, GoN",
           "Epidemiology and Disease Control Division, DoHS, MoHFS, GoN",
@@ -76,6 +76,9 @@ export default function CollaboratorsPage() {
           Collaborators
         </h1>
         <div className="h-1 w-16 bg-primary-pink mt-4 rounded-full mx-auto" />
+        <p className="mt-6 text-[16px] sm:text-[17px] text-zinc-700 font-light leading-relaxed">
+          We have been working in collaboration with different governmental, non-governmental, academic and community-based organizations since the last 20 years to innovate, test and scale.
+        </p>
       </div>
 
       {/* Left-Aligned Vertical Card Stack */}
