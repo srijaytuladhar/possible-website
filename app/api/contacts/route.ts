@@ -1,37 +1,41 @@
-import { NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
-import { getAuthUser } from '@/lib/auth';
+import { requirePermission } from '@/lib/permissions';
+import { appendDateRange, appendSearch } from '@/lib/list-filters';
 import { jsonResponse, errorResponse, handleOptions } from '@/lib/cors';
 
 export async function OPTIONS() {
   return handleOptions();
 }
 
-// GET all contact inquiries (Super Admin only)
+// GET contact inquiries / queries (Super Admin only, enforced via the QUERIES permission)
+// Query params: status, office, search, from (YYYY-MM-DD), to (YYYY-MM-DD)
 export async function GET(req: NextRequest) {
-  const auth = getAuthUser(req);
-  if (!auth) {
-    return errorResponse('Unauthorized: Admin access required', 401);
-  }
-  if (auth.role !== 'SUPER_ADMIN') {
-    return errorResponse('Forbidden: Super Admin access required for inquiries', 403);
-  }
+  const guard = requirePermission(req, 'QUERIES', 'view');
+  if (guard instanceof NextResponse) return guard;
 
   try {
-    const { searchParams } = new URL(req.url);
+    const searchParams = req.nextUrl.searchParams;
+    const conditions: string[] = [];
+    const params: unknown[] = [];
+
     const status = searchParams.get('status');
-
-    let sql = 'SELECT * FROM contact_inquiries WHERE 1=1';
-    const params: any[] = [];
-
     if (status && status !== 'ALL') {
       params.push(status);
-      sql += ` AND status = $${params.length}`;
+      conditions.push(`status = $${params.length}`);
     }
 
-    sql += ' ORDER BY created_at DESC';
+    const office = searchParams.get('office');
+    if (office && office !== 'ALL') {
+      params.push(office);
+      conditions.push(`office_entity = $${params.length}`);
+    }
 
-    const res = await query(sql, params);
+    appendSearch(conditions, params, searchParams.get('search'), ['name', 'email', 'subject', 'message']);
+    appendDateRange(conditions, params, searchParams.get('from'), searchParams.get('to'));
+
+    const where = conditions.length ? ` WHERE ${conditions.join(' AND ')}` : '';
+    const res = await query(`SELECT * FROM contact_inquiries${where} ORDER BY created_at DESC`, params);
     return jsonResponse({
       success: true,
       inquiries: res.rows,

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import ApplyButton from "@/components/ApplyButton";
 import { ArrowLeft, MapPin, Briefcase, Calendar, ArrowRight } from "lucide-react";
 
 interface JobPosting {
@@ -125,19 +126,14 @@ export default function JobPostingsPage() {
               )}
 
               {/* Action Button */}
-              {job.link_url && (
-                <div className="pt-2">
-                  <a
-                    href={job.link_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary-pink text-white text-sm font-semibold hover:bg-primary-pink/90 hover:shadow-md transition-all group"
-                  >
-                    <span>Apply for this position</span>
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </a>
-                </div>
-              )}
+              <ApplyButton
+                value={job.link_url}
+                jobTitle={job.title}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary-pink text-white text-sm font-semibold hover:bg-primary-pink/90 hover:shadow-md transition-all group"
+              >
+                <span>Apply for this position</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </ApplyButton>
             </div>
           ))}
         </div>

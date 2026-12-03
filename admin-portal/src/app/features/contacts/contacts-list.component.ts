@@ -2,7 +2,8 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
-import { ContactInquiry } from '../../core/models';
+import { ContactInquiry, InquiryFilters } from '../../core/models';
+import { CsvColumn, downloadCsv, todayStamp } from '../../core/utils/csv';
 
 @Component({
   selector: 'app-contacts-list',
@@ -16,6 +17,9 @@ import { ContactInquiry } from '../../core/models';
           <h1 class="page-title">Website Messages & Inquiries</h1>
           <p class="page-subtitle">Review and manage communications sent from the public Contact Us form</p>
         </div>
+        <button type="button" class="btn btn-secondary" (click)="exportCsv()" [disabled]="!inquiries.length">
+          Export CSV ({{ inquiries.length }})
+        </button>
       </div>
 
       <!-- Toast Banner -->
@@ -36,6 +40,30 @@ import { ContactInquiry } from '../../core/models';
           >
             {{ s.label }}
           </button>
+        </div>
+
+        <div class="filter-row">
+          <input
+            type="search"
+            class="form-input filter-search"
+            placeholder="Search name, email, subject or message..."
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="onSearchChange()"
+            aria-label="Search queries"
+          />
+          <select class="form-select filter-select" [(ngModel)]="selectedOffice" (ngModelChange)="loadInquiries()" aria-label="Filter by office">
+            <option value="ALL">All offices</option>
+            <option *ngFor="let o of offices" [value]="o">{{ o }}</option>
+          </select>
+          <label class="date-field">
+            <span>From</span>
+            <input type="date" class="form-input" [(ngModel)]="dateFrom" (ngModelChange)="loadInquiries()" [max]="dateTo || null" />
+          </label>
+          <label class="date-field">
+            <span>To</span>
+            <input type="date" class="form-input" [(ngModel)]="dateTo" (ngModelChange)="loadInquiries()" [min]="dateFrom || null" />
+          </label>
+          <button *ngIf="hasActiveFilters" type="button" class="btn btn-sm btn-secondary" (click)="clearFilters()">Clear filters</button>
         </div>
       </div>
 
@@ -188,6 +216,12 @@ import { ContactInquiry } from '../../core/models';
     .status-pill:hover { background: #e2e8f0; }
     .status-pill.active { background: var(--text-main); border-color: var(--text-main); color: white; }
 
+    .filter-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; margin-top: 0.875rem; }
+    .filter-search { flex: 1 1 260px; min-width: 200px; }
+    .filter-select { flex: 0 1 220px; }
+    .date-field { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+    .date-field input { min-width: 150px; }
+
     .table-card { overflow: hidden; }
     .table-responsive { overflow-x: auto; }
 
@@ -231,6 +265,13 @@ export class ContactsListComponent implements OnInit {
     { label: 'Archived', value: 'ARCHIVED' },
   ];
   selectedStatus = 'ALL';
+  selectedOffice = 'ALL';
+  searchQuery = '';
+  dateFrom = '';
+  dateTo = '';
+  // Offices offered by the public contact form (plus the US office used by older records)
+  offices = ['Sambhav (Possible), Nepal', 'Possible US'];
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
   loading = false;
   activeInquiry: ContactInquiry | null = null;
 
@@ -246,7 +287,7 @@ export class ContactsListComponent implements OnInit {
   loadInquiries() {
     this.loading = true;
     this.cdr.markForCheck();
-    this.apiService.getInquiries(this.selectedStatus).subscribe({
+    this.apiService.getInquiries(this.currentFilters()).subscribe({
       next: (res) => {
         this.loading = false;
         if (res.success) {
@@ -265,6 +306,49 @@ export class ContactsListComponent implements OnInit {
   setStatus(status: string) {
     this.selectedStatus = status;
     this.loadInquiries();
+  }
+
+  private currentFilters(): InquiryFilters {
+    return {
+      status: this.selectedStatus,
+      office: this.selectedOffice,
+      search: this.searchQuery,
+      from: this.dateFrom,
+      to: this.dateTo,
+    };
+  }
+
+  get hasActiveFilters(): boolean {
+    return !!(this.searchQuery.trim() || this.dateFrom || this.dateTo || this.selectedOffice !== 'ALL');
+  }
+
+  onSearchChange() {
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.loadInquiries(), 300);
+  }
+
+  clearFilters() {
+    this.searchQuery = '';
+    this.dateFrom = '';
+    this.dateTo = '';
+    this.selectedOffice = 'ALL';
+    this.loadInquiries();
+  }
+
+  /** Exports the rows currently listed (i.e. with the active filters applied). */
+  exportCsv() {
+    const columns: CsvColumn<ContactInquiry>[] = [
+      { header: 'ID', value: r => r.id },
+      { header: 'Received', value: r => r.created_at },
+      { header: 'Name', value: r => r.name },
+      { header: 'Email', value: r => r.email },
+      { header: 'Subject', value: r => r.subject },
+      { header: 'Message', value: r => r.message },
+      { header: 'Office', value: r => r.office_entity },
+      { header: 'Status', value: r => r.status },
+      { header: 'Admin Notes', value: r => r.admin_notes },
+    ];
+    downloadCsv(`queries-${todayStamp()}.csv`, this.inquiries, columns);
   }
 
   openDetailModal(item: ContactInquiry) {

@@ -3,11 +3,14 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { ApiService } from '../../core/services/api.service';
+import { PermissionService } from '../../core/services/permission.service';
+import { NotificationService } from '../../core/services/notification.service';
+import { HasPermissionDirective } from '../../core/directives/has-permission.directive';
 
 @Component({
   selector: 'app-layout',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, HasPermissionDirective],
   template: `
     <div class="layout-wrapper">
       <!-- Sidebar -->
@@ -93,10 +96,10 @@ import { ApiService } from '../../core/services/api.service';
             </a>
           </ng-container>
 
-          <!-- COMMUNICATION (Super Admin Only) -->
-          <ng-container *ngIf="isSuperAdmin">
+          <!-- COMMUNICATION: Queries + Donations are gated by the central permission config (Super Admin only) -->
+          <ng-container *ngIf="showCommunicationSection">
             <div class="nav-section-title">COMMUNICATION</div>
-            <a routerLink="/contacts" routerLinkActive="active" class="nav-item">
+            <a *hasPermission="'QUERIES'" routerLink="/contacts" routerLinkActive="active" class="nav-item">
               <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
@@ -104,14 +107,14 @@ import { ApiService } from '../../core/services/api.service';
               <span *ngIf="newMessagesCount > 0" class="nav-badge">{{ newMessagesCount }}</span>
             </a>
 
-            <a routerLink="/subscribers" routerLinkActive="active" class="nav-item">
+            <a *ngIf="isSuperAdmin" routerLink="/subscribers" routerLinkActive="active" class="nav-item">
               <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" strokeWidth="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
               </svg>
               <span>Newsletter Subscribers</span>
             </a>
 
-            <a routerLink="/donations" routerLinkActive="active" class="nav-item">
+            <a *hasPermission="'DONATIONS'" routerLink="/donations" routerLinkActive="active" class="nav-item">
               <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -199,6 +202,12 @@ import { ApiService } from '../../core/services/api.service';
           <span>You are logged in with <strong>Read-Only</strong> permissions. Data modification and administrative actions are disabled.</span>
         </div>
 
+        <!-- App-wide notification (e.g. 403 Access denied from the HTTP interceptor) -->
+        <div *ngIf="notifications.current() as note" class="app-notice" [ngClass]="note.type" role="alert">
+          <span>{{ note.message }}</span>
+          <button type="button" class="app-notice-close" (click)="notifications.dismiss()" aria-label="Dismiss">&times;</button>
+        </div>
+
         <!-- View Page Outlet -->
 
         <main class="page-container">
@@ -208,6 +217,12 @@ import { ApiService } from '../../core/services/api.service';
     </div>
   `,
   styles: [`
+    .app-notice { margin: 1rem 2rem 0; padding: 0.75rem 1.25rem; border-radius: var(--radius-md, 8px); display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: 0.875rem; font-weight: 500; }
+    .app-notice.error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .app-notice.success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .app-notice.info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+    .app-notice-close { background: none; border: none; font-size: 1.25rem; cursor: pointer; color: inherit; }
+
     .layout-wrapper {
       display: flex;
       min-height: 100vh;
@@ -594,6 +609,11 @@ export class LayoutComponent implements OnInit {
     return this.user?.role === 'READ_ONLY';
   }
 
+  /** Section title shows when at least one item under it is visible. */
+  get showCommunicationSection(): boolean {
+    return this.isSuperAdmin || this.permissions.canAny(['QUERIES', 'DONATIONS']);
+  }
+
   get userRoleFormatted(): string {
     const role = this.user?.role;
     if (!role) return 'Admin';
@@ -619,7 +639,9 @@ export class LayoutComponent implements OnInit {
     private authService: AuthService,
     private apiService: ApiService,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private permissions: PermissionService,
+    public notifications: NotificationService
   ) { }
 
   ngOnInit() {

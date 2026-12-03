@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormsModule } from '@angular/forms';
+import { ApplyLinkValidatorDirective, APPLY_LINK_HINT, applyLinkValidator, resolveApplyHref } from '../../core/validators/apply-link.validator';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { WorkWithUsItem } from '../../core/models';
@@ -8,7 +9,7 @@ import { WorkWithUsItem } from '../../core/models';
 @Component({
   selector: 'app-work-with-us-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ApplyLinkValidatorDirective],
   template: `
     <div class="wwu-page">
       <!-- Header -->
@@ -279,13 +280,29 @@ import { WorkWithUsItem } from '../../core/models';
               </div>
 
               <div class="form-group full-width">
-                <label class="form-label">Link / Apply URL</label>
+                <label class="form-label" for="wwu-link-url">Link / Apply URL</label>
+                <!-- type="text": type="url" made the browser reject plain email addresses -->
                 <input
-                  type="url"
+                  id="wwu-link-url"
+                  type="text"
+                  inputmode="url"
                   class="form-input"
+                  [class.input-invalid]="linkCtrl.invalid && (linkCtrl.touched || submitAttempted)"
                   [(ngModel)]="formData.link_url"
-                  placeholder="https://possiblehealth.org/contact-us or external form"
+                  #linkCtrl="ngModel"
+                  appApplyLink
+                  aria-describedby="wwu-link-hint wwu-link-error"
+                  placeholder="https://forms.google.com/... or recruitment@possiblehealth.org"
                 />
+                <div
+                  id="wwu-link-error"
+                  *ngIf="linkCtrl.errors?.['applyLink'] && (linkCtrl.touched || submitAttempted)"
+                  class="field-error"
+                  role="alert"
+                >
+                  This doesn't look like a valid link. {{ applyLinkHint }}
+                </div>
+                <div id="wwu-link-hint" class="field-hint">{{ applyLinkHint }} An email opens the applicant's mail app.</div>
               </div>
 
               <!-- Image Upload & URL -->
@@ -376,8 +393,8 @@ import { WorkWithUsItem } from '../../core/models';
               <p style="font-size: 0.8125rem; color: #475569; margin: 0; white-space: pre-line;">{{ selectedPreview.requirements }}</p>
             </div>
 
-            <div *ngIf="selectedPreview.link_url" style="margin-top: 1.25rem;">
-              <a [href]="selectedPreview.link_url" target="_blank" class="btn btn-primary" style="font-size: 0.8125rem;">
+            <div *ngIf="previewApplyHref(selectedPreview) as applyHref" style="margin-top: 1.25rem;">
+              <a [href]="applyHref" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="font-size: 0.8125rem;">
                 Apply Now &rarr;
               </a>
             </div>
@@ -503,6 +520,9 @@ import { WorkWithUsItem } from '../../core/models';
     .empty-title { font-weight: 600; color: #1e293b; margin: 0 0 0.25rem 0; }
     .empty-desc { color: #64748b; font-size: 0.875rem; margin: 0; }
     @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+    .field-hint { font-size: 0.75rem; color: var(--text-muted, #64748b); margin-top: 0.3rem; }
+    .field-error { font-size: 0.75rem; color: #dc2626; margin-top: 0.3rem; font-weight: 500; }
+    .form-input.input-invalid { border-color: #dc2626; box-shadow: 0 0 0 1px #dc2626; }
   `]
 })
 export class WorkWithUsListComponent implements OnInit {
@@ -542,6 +562,8 @@ export class WorkWithUsListComponent implements OnInit {
   };
 
   selectedPreview: WorkWithUsItem | null = null;
+  readonly applyLinkHint = APPLY_LINK_HINT;
+  submitAttempted = false;
   itemToDelete: WorkWithUsItem | null = null;
 
   get currentUser() {
@@ -626,6 +648,7 @@ export class WorkWithUsListComponent implements OnInit {
 
   openCreateModal() {
     this.editingId = null;
+    this.submitAttempted = false;
     this.formData = {
       section_type: this.selectedType !== 'all' ? this.selectedType : 'job_posting',
       title: '',
@@ -647,7 +670,12 @@ export class WorkWithUsListComponent implements OnInit {
   openEditModal(item: WorkWithUsItem) {
     this.editingId = item.id;
     this.formData = { ...item };
+    this.submitAttempted = false;
     this.isModalOpen = true;
+  }
+
+  previewApplyHref(item: WorkWithUsItem): string | null {
+    return resolveApplyHref(item.link_url, item.title);
   }
 
   closeModal() {
@@ -678,8 +706,15 @@ export class WorkWithUsListComponent implements OnInit {
   }
 
   saveItem() {
+    this.submitAttempted = true;
     if (!this.formData.title || !this.formData.description) {
       this.showToast('Title and description are required', 'error');
+      return;
+    }
+
+    this.formData.link_url = (this.formData.link_url || '').trim();
+    if (applyLinkValidator(new FormControl(this.formData.link_url))) {
+      this.showToast(`Link / Apply URL is invalid. ${APPLY_LINK_HINT}`, 'error');
       return;
     }
 

@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { query } from '@/lib/db';
 import { getAuthUser } from '@/lib/auth';
+import { hasPermission } from '@/lib/permissions';
 import { jsonResponse, errorResponse, handleOptions } from '@/lib/cors';
 
 export async function OPTIONS() {
@@ -23,14 +24,16 @@ export async function GET(req: NextRequest) {
       query('SELECT count(*) as total, count(*) FILTER (WHERE is_active = true) as active FROM admin_users'),
     ];
 
-    if (isSuperAdmin) {
-      queries.push(
-        query('SELECT count(*) as total, count(*) FILTER (WHERE status = \'NEW\') as new_count FROM contact_inquiries'),
-        query('SELECT count(*) as total FROM newsletter_subscribers WHERE is_active = true'),
-        query('SELECT count(*) as total, COALESCE(SUM(amount), 0) as total_amount FROM donations WHERE status = \'COMPLETED\''),
-        query('SELECT id, name, email, subject, status, created_at FROM contact_inquiries ORDER BY created_at DESC LIMIT 5')
-      );
-    }
+    // Gated modules: indexes 8-11 are always present (null when the role lacks access)
+    const canViewQueries = hasPermission(auth?.role, 'QUERIES', 'view');
+    const canViewDonations = hasPermission(auth?.role, 'DONATIONS', 'view');
+    const none = Promise.resolve(null);
+    queries.push(
+      canViewQueries ? query('SELECT count(*) as total, count(*) FILTER (WHERE status = \'NEW\') as new_count FROM contact_inquiries') : none,
+      isSuperAdmin ? query('SELECT count(*) as total FROM newsletter_subscribers WHERE is_active = true') : none,
+      canViewDonations ? query('SELECT count(*) as total, COALESCE(SUM(amount), 0) as total_amount FROM donations WHERE status = \'COMPLETED\'') : none,
+      canViewQueries ? query('SELECT id, name, email, subject, status, created_at FROM contact_inquiries ORDER BY created_at DESC LIMIT 5') : none
+    );
 
     const results = await Promise.all(queries);
     const articlesRes = results[0];
@@ -42,10 +45,10 @@ export async function GET(req: NextRequest) {
     const wwuRes = results[6];
     const usersRes = results[7];
 
-    const contactsRes = isSuperAdmin ? results[8] : null;
-    const subscribersRes = isSuperAdmin ? results[9] : null;
-    const donationsRes = isSuperAdmin ? results[10] : null;
-    const recentContacts = isSuperAdmin ? results[11] : null;
+    const contactsRes = results[8];
+    const subscribersRes = results[9];
+    const donationsRes = results[10];
+    const recentContacts = results[11];
 
     return jsonResponse({
       success: true,

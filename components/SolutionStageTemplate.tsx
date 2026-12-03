@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, ReactNode } from "react";
+import { useState, useEffect, useMemo, ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { FileText, ArrowLeft, ArrowRight, ExternalLink, ChevronDown } from "lucide-react";
@@ -44,6 +44,36 @@ interface SolutionStageTemplateProps {
   subSections?: SolutionSubSectionType[];
   projects?: SolutionBoxType[];
   introText?: ReactNode;
+  /** Extra content rendered under each project's description (e.g. the Pipeline donate banner). */
+  projectFooter?: (project: SolutionBoxType) => ReactNode;
+  /** Image used when an API project has no image_url. Pass null to render no image. */
+  defaultImage?: string | null;
+  /** Shown when the API returns no projects and no fallback `projects` were given. */
+  emptyMessage?: string;
+}
+
+type ApiSolutionProject = SolutionBoxType & { subSectionId?: string };
+
+/**
+ * Places API projects into the page's sub-section tabs (used by the Test page).
+ * - A project whose slug matches a hardcoded project id replaces it in place.
+ * - Otherwise it is appended to the tab named by its sub_section_id, or the first tab.
+ */
+function mergeIntoSubSections(
+  subSections: SolutionSubSectionType[],
+  apiProjects: ApiSolutionProject[]
+): SolutionSubSectionType[] {
+  const merged = subSections.map((sub) => ({ ...sub, projects: [...sub.projects] }));
+  for (const project of apiProjects) {
+    const existing = merged.find((sub) => sub.projects.some((p) => p.id && p.id === project.id));
+    if (existing) {
+      existing.projects = existing.projects.map((p) => (p.id === project.id ? project : p));
+      continue;
+    }
+    const target = merged.find((sub) => sub.subSectionId && sub.subSectionId === project.subSectionId) ?? merged[0];
+    target.projects.push(project);
+  }
+  return merged;
 }
 
 export default function SolutionStageTemplate({
@@ -54,51 +84,74 @@ export default function SolutionStageTemplate({
   subSections,
   projects,
   introText,
+  projectFooter,
+  defaultImage = "/health_process.jpg",
+  emptyMessage,
 }: SolutionStageTemplateProps) {
-  const [activeProjects, setActiveProjects] = useState<SolutionBoxType[]>(projects || []);
+  // null until the API answers; [] when the stage has no published projects
+  const [apiProjects, setApiProjects] = useState<ApiSolutionProject[] | null>(null);
   const [activeSubTab, setActiveSubTab] = useState<string>(
     subSections && subSections.length > 0 ? subSections[0].subSectionId || "0" : ""
   );
 
   useEffect(() => {
     let mounted = true;
-    fetch(`/api/solutions?stage=${stageId}`)
+    fetch(`/api/solutions?stage=${encodeURIComponent(stageId)}`, { cache: "no-store" })
       .then((r) => r.json())
       .then((data) => {
-        if (mounted && data.success && Array.isArray(data.solutions) && data.solutions.length > 0) {
-          const mapped: SolutionBoxType[] = data.solutions.map((s: any) => ({
+        if (!mounted) return;
+        if (data.success && Array.isArray(data.solutions)) {
+          const mapped: ApiSolutionProject[] = data.solutions.map((s: any) => ({
             id: s.slug || String(s.id),
             title: s.title,
             subtitle: s.subtitle,
             badge: s.badge,
-            image: s.image_url || "/health_process.jpg",
+            image: s.image_url || defaultImage || undefined,
             description: s.description,
             linkText: s.link_text,
             linkUrl: s.link_url,
-            publications: Array.isArray(s.publications_json) ? s.publications_json : []
+            publications: Array.isArray(s.publications_json) ? s.publications_json : [],
+            subSectionId: s.sub_section_id || undefined,
           }));
-          setActiveProjects(mapped);
+          setApiProjects(mapped);
+        } else {
+          setApiProjects([]);
         }
       })
       .catch((err) => {
         console.warn(`Could not load dynamic projects for ${stageId}:`, err);
+        if (mounted) setApiProjects([]);
       });
 
     return () => {
       mounted = false;
     };
-  }, [stageId]);
+  }, [stageId, defaultImage]);
+
+  // Flat list pages (Scale / Innovate / Pipeline): API projects replace the hardcoded
+  // fallback once at least one exists, as before.
+  const activeProjects: SolutionBoxType[] =
+    apiProjects && apiProjects.length > 0 ? apiProjects : projects || [];
+
+  // Tabbed pages (Test): API projects are merged into the tabs instead of being dropped.
+  const displaySubSections = useMemo(
+    () =>
+      subSections && subSections.length > 0 && apiProjects && apiProjects.length > 0
+        ? mergeIntoSubSections(subSections, apiProjects)
+        : subSections,
+    [subSections, apiProjects]
+  );
 
   useEffect(() => {
-    if (!subSections || subSections.length === 0) return;
+    if (!displaySubSections || displaySubSections.length === 0) return;
     const hash = window.location.hash.replace("#", "");
     if (!hash) return;
-    const matchedSub = subSections.find((s) => s.subSectionId === hash);
+    const matchedSub = displaySubSections.find((s) => s.subSectionId === hash);
     if (matchedSub && matchedSub.subSectionId) {
       setActiveSubTab(matchedSub.subSectionId);
       return;
     }
-    const parentSub = subSections.find((s) => s.projects.some((p) => p.id === hash));
+    const parentSub = displaySubSections.find((s) => s.projects.some((p) => p.id === hash));
     if (parentSub && parentSub.subSectionId) {
       setActiveSubTab(parentSub.subSectionId);
       setTimeout(() => {
@@ -106,7 +159,7 @@ export default function SolutionStageTemplate({
         if (el) el.scrollIntoView({ behavior: "smooth" });
       }, 150);
     }
-  }, [subSections]);
+  }, [displaySubSections]);
 
   // 3 stages in exact requested order: Innovate -> Test -> Scale
   const stages = [
@@ -323,10 +376,10 @@ export default function SolutionStageTemplate({
       )}
 
       {/* Sub-section Tabs Menu Bar */}
-      {subSections && subSections.length > 1 && (
+      {displaySubSections && displaySubSections.length > 1 && (
         <div className="w-full max-w-4xl mx-auto mb-14 sm:mb-16 scroll-mt-28">
           <div className="grid grid-cols-1 sm:grid-cols-2 w-full shadow-xs rounded-xl overflow-hidden">
-            {subSections.map((sub, sIdx) => {
+            {displaySubSections.map((sub, sIdx) => {
               const tabId = sub.subSectionId || String(sIdx);
               const isActive = activeSubTab === tabId;
               const displayLabel = (
@@ -365,10 +418,10 @@ export default function SolutionStageTemplate({
 
       {/* Content Layout */}
       <div className="max-w-4xl mx-auto w-full space-y-16">
-        {subSections && subSections.length > 0 ? (
-          subSections
+        {displaySubSections && displaySubSections.length > 0 ? (
+          displaySubSections
             .filter((sub, sIdx) =>
-              subSections.length > 1 ? (sub.subSectionId || String(sIdx)) === activeSubTab : true
+              displaySubSections.length > 1 ? (sub.subSectionId || String(sIdx)) === activeSubTab : true
             )
             .map((sub, sIdx) => (
               <div
@@ -379,10 +432,11 @@ export default function SolutionStageTemplate({
                 <div className="space-y-14">
                   {sub.projects.map((proj, pIdx) => (
                     <SolutionBoxItem
-                      key={pIdx}
+                      key={proj.id || pIdx}
                       project={proj}
                       colorClass={colorClass}
                       borderClass={borderClass}
+                      footer={projectFooter?.(proj)}
                     />
                   ))}
                 </div>
@@ -392,12 +446,16 @@ export default function SolutionStageTemplate({
           <div className="space-y-14">
             {activeProjects.map((proj, pIdx) => (
               <SolutionBoxItem
-                key={pIdx}
+                key={proj.id || pIdx}
                 project={proj}
                 colorClass={colorClass}
                 borderClass={borderClass}
+                footer={projectFooter?.(proj)}
               />
             ))}
+            {apiProjects !== null && activeProjects.length === 0 && emptyMessage && (
+              <p className="text-center text-zinc-500 text-[16px] py-12">{emptyMessage}</p>
+            )}
           </div>
         )}
       </div>
@@ -410,10 +468,12 @@ export default function SolutionStageTemplate({
 function SolutionBoxItem({
   project,
   colorClass,
+  footer,
 }: {
   project: SolutionBoxType;
   colorClass: string;
   borderClass?: string;
+  footer?: ReactNode;
 }) {
   const paragraphs = Array.isArray(project.description)
     ? project.description
@@ -450,6 +510,11 @@ function SolutionBoxItem({
             {para}
           </div>
         ))}
+        {footer && (
+          <div className="text-body text-zinc-700 leading-relaxed font-light text-justify sm:text-left text-[16px] sm:text-[17px]">
+            {footer}
+          </div>
+        )}
       </div>
 
       {/* 3. Photo / Image Placeholder */}

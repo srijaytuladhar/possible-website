@@ -56,7 +56,11 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       publications,
       sort_order,
       is_active,
+      sub_section_id,
+      sub_section_title,
     } = body;
+
+    const cleanStage = typeof stage_id === 'string' && stage_id.trim() ? stage_id.trim().toLowerCase() : null;
 
     const res = await query(
       `UPDATE solutions_projects SET
@@ -72,13 +76,15 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
         publications_json = COALESCE($10, publications_json),
         sort_order = COALESCE($11, sort_order),
         is_active = COALESCE($12, is_active),
+        sub_section_id = COALESCE($14, sub_section_id),
+        sub_section_title = COALESCE($15, sub_section_title),
         updated_at = CURRENT_TIMESTAMP
       WHERE id = $13
       RETURNING *`,
       [
         title,
         slug,
-        stage_id,
+        cleanStage,
         subtitle,
         badge,
         description,
@@ -89,6 +95,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
         sort_order,
         is_active,
         id,
+        // '' clears the sub-section; undefined leaves it unchanged
+        sub_section_id === undefined ? null : String(sub_section_id ?? '').trim(),
+        sub_section_title === undefined ? null : String(sub_section_title ?? '').trim(),
       ]
     );
 

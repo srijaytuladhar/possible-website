@@ -17,8 +17,21 @@ import {
   WorkWithUsItem,
   HomepageSection,
   RoleInfo,
-  AuditLog
+  AuditLog,
+  InquiryFilters,
+  DonationFilters
 } from '../models';
+
+/** Drops empty values and 'ALL' so the API only receives active filters. */
+function toListParams(filters: object): HttpParams {
+  let params = new HttpParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value === undefined || value === null) continue;
+    const str = String(value).trim();
+    if (str && str !== 'ALL') params = params.set(key, str);
+  }
+  return params;
+}
 
 
 @Injectable({
@@ -159,11 +172,9 @@ export class ApiService {
     return this.http.delete<{ success: boolean; message: string; id: number }>(`${this.baseUrl}/solutions/categories?id=${id}`);
   }
 
-  // --- CONTACT INQUIRIES ---
-  getInquiries(status?: string): Observable<{ success: boolean; inquiries: ContactInquiry[] }> {
-    let params = new HttpParams();
-    if (status && status !== 'ALL') params = params.set('status', status);
-    return this.http.get<{ success: boolean; inquiries: ContactInquiry[] }>(`${this.baseUrl}/contacts`, { params });
+  // --- CONTACT INQUIRIES (QUERIES module, Super Admin only) ---
+  getInquiries(filters: InquiryFilters = {}): Observable<{ success: boolean; inquiries: ContactInquiry[] }> {
+    return this.http.get<{ success: boolean; inquiries: ContactInquiry[] }>(`${this.baseUrl}/contacts`, { params: toListParams(filters) });
   }
 
   updateInquiry(id: number, data: { status?: string; admin_notes?: string }): Observable<{ success: boolean; inquiry: ContactInquiry }> {
@@ -183,9 +194,13 @@ export class ApiService {
     return this.http.delete<{ success: boolean; message: string }>(`${this.baseUrl}/newsletter?id=${id}`);
   }
 
-  // --- DONATIONS ---
-  getDonations(): Observable<{ success: boolean; donations: Donation[] }> {
-    return this.http.get<{ success: boolean; donations: Donation[] }>(`${this.baseUrl}/donations`);
+  // --- DONATIONS (Super Admin only) ---
+  getDonations(filters: DonationFilters = {}): Observable<{ success: boolean; donations: Donation[] }> {
+    return this.http.get<{ success: boolean; donations: Donation[] }>(`${this.baseUrl}/donations`, { params: toListParams(filters) });
+  }
+
+  getDonation(id: number): Observable<{ success: boolean; donation: Donation }> {
+    return this.http.get<{ success: boolean; donation: Donation }>(`${this.baseUrl}/donations/${id}`);
   }
 
   // --- SETTINGS ---

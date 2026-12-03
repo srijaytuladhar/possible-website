@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { AdminUser, RoleInfo, AuditLog } from '../../core/models';
+import { PERMISSION_MODULES, ROLES, ROLE_PERMISSIONS, AccessTone } from '../../core/permissions';
 
 @Component({
   selector: 'app-users-list',
@@ -350,54 +351,20 @@ import { AdminUser, RoleInfo, AuditLog } from '../../core/models';
           </div>
           <div class="modal-body">
             <div class="matrix-table-wrap">
+              <!-- Rendered from the central permission config (core/permissions.ts) -->
               <table class="data-table matrix-table">
                 <thead>
                   <tr>
                     <th>Role</th>
-                    <th>Homepage</th>
-                    <th>Collaborators</th>
-                    <th>Work With Us</th>
-                    <th>Content Modules</th>
-                    <th>User Management</th>
-                    <th>Communications</th>
+                    <th *ngFor="let m of matrixModules">{{ m.name }}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td><strong>Super Admin</strong></td>
-                    <td><span class="check-pill">Full Access</span></td>
-                    <td><span class="check-pill">Full Access</span></td>
-                    <td><span class="check-pill">Full Access</span></td>
-                    <td><span class="check-pill">Full Access</span></td>
-                    <td><span class="check-pill">All Users + Super Admin</span></td>
-                    <td><span class="check-pill">View & Manage</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>Admin</strong></td>
-                    <td><span class="check-pill">Full Access</span></td>
-                    <td><span class="check-pill">Full Access</span></td>
-                    <td><span class="check-pill">Full Access</span></td>
-                    <td><span class="check-pill">Full Access</span></td>
-                    <td><span class="check-pill">Standard Users Only</span></td>
-                    <td><span class="check-pill">View & Manage</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>Content Manager</strong></td>
-                    <td><span class="check-pill">Full Access</span></td>
-                    <td><span class="check-pill">Full Access</span></td>
-                    <td><span class="check-pill">Full Access</span></td>
-                    <td><span class="check-pill">Full Access</span></td>
-                    <td><span class="cross-pill">No Access</span></td>
-                    <td><span class="cross-pill">No Access</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>Read Only</strong></td>
-                    <td><span class="view-pill">View Only</span></td>
-                    <td><span class="view-pill">View Only</span></td>
-                    <td><span class="view-pill">View Only</span></td>
-                    <td><span class="view-pill">View Only</span></td>
-                    <td><span class="cross-pill">No Access</span></td>
-                    <td><span class="cross-pill">No Access</span></td>
+                  <tr *ngFor="let r of matrixRoles">
+                    <td><strong>{{ r.name }}</strong></td>
+                    <td *ngFor="let m of matrixModules">
+                      <span [ngClass]="accessPillClass(rolePermissions[r.key][m.key].tone)">{{ rolePermissions[r.key][m.key].label }}</span>
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -967,6 +934,10 @@ import { AdminUser, RoleInfo, AuditLog } from '../../core/models';
     .text-muted { color: #64748b; }
     .text-sm { font-size: 0.8125rem; }
 
+    .modal-card.modal-lg:has(.matrix-table-wrap) { max-width: 1100px; }
+    .matrix-table-wrap { overflow-x: auto; }
+    .matrix-table th { white-space: nowrap; }
+
     .matrix-table th, .matrix-table td {
       padding: 0.625rem 0.875rem;
       font-size: 0.8125rem;
@@ -1085,6 +1056,9 @@ export class UsersListComponent implements OnInit {
   isModalOpen = false;
   isResetModalOpen = false;
   isMatrixModalOpen = false;
+  readonly matrixRoles = ROLES;
+  readonly matrixModules = PERMISSION_MODULES;
+  readonly rolePermissions = ROLE_PERMISSIONS;
   isAuditModalOpen = false;
 
   editingId: number | null = null;
@@ -1330,6 +1304,10 @@ export class UsersListComponent implements OnInit {
         this.showToast(err.error?.error || 'Failed to delete user', 'error');
       }
     });
+  }
+
+  accessPillClass(tone: AccessTone): string {
+    return tone === 'full' ? 'check-pill' : tone === 'view' ? 'view-pill' : 'cross-pill';
   }
 
   openRolesMatrixModal() {

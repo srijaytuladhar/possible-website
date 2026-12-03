@@ -214,6 +214,24 @@ export interface Donation {
   created_at: string;
 }
 
+/** Shared list filters for the Super Admin record modules. Dates are YYYY-MM-DD. */
+export interface RecordListFilters {
+  search?: string;
+  from?: string;
+  to?: string;
+}
+
+export interface InquiryFilters extends RecordListFilters {
+  status?: string;
+  office?: string;
+}
+
+export interface DonationFilters extends RecordListFilters {
+  status?: string;
+  type?: string;
+  campaign?: string;
+}
+
 export interface SiteSettings {
   contact_nepal_office?: {
     entity: string;

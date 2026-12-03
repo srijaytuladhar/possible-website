@@ -1,21 +1,34 @@
-import { NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
-import { getAuthUser } from '@/lib/auth';
+import { requirePermission } from '@/lib/permissions';
 import { jsonResponse, errorResponse, handleOptions } from '@/lib/cors';
 
 export async function OPTIONS() {
   return handleOptions();
 }
 
+// GET a single inquiry (Super Admin only, enforced via the QUERIES permission)
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const guard = requirePermission(req, 'QUERIES', 'view');
+  if (guard instanceof NextResponse) return guard;
+
+  const { id } = await params;
+
+  try {
+    const res = await query('SELECT * FROM contact_inquiries WHERE id = $1', [id]);
+    if (res.rows.length === 0) {
+      return errorResponse('Inquiry not found', 404);
+    }
+    return jsonResponse({ success: true, inquiry: res.rows[0] });
+  } catch (error: any) {
+    return errorResponse(error.message || 'Server error', 500);
+  }
+}
+
 // PATCH/PUT update inquiry status & admin notes (Super Admin only)
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = getAuthUser(req);
-  if (!auth) {
-    return errorResponse('Unauthorized', 401);
-  }
-  if (auth.role !== 'SUPER_ADMIN') {
-    return errorResponse('Forbidden: Super Admin access required', 403);
-  }
+  const guard = requirePermission(req, 'QUERIES', 'edit');
+  if (guard instanceof NextResponse) return guard;
 
   const { id } = await params;
 
@@ -49,13 +62,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 
 // DELETE inquiry (Super Admin only)
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = getAuthUser(req);
-  if (!auth) {
-    return errorResponse('Unauthorized', 401);
-  }
-  if (auth.role !== 'SUPER_ADMIN') {
-    return errorResponse('Forbidden: Super Admin access required', 403);
-  }
+  const guard = requirePermission(req, 'QUERIES', 'delete');
+  if (guard instanceof NextResponse) return guard;
 
   const { id } = await params;
 

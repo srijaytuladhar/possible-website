@@ -159,6 +159,15 @@ import { SolutionProject } from '../../core/models';
                 </div>
               </div>
 
+              <!-- The public Test page groups projects into two tabs -->
+              <div class="form-group" *ngIf="isTestStage(formData.stage_id)">
+                <label class="form-label">Test page tab</label>
+                <select class="form-select" name="sub_section_id" [(ngModel)]="formData.sub_section_id">
+                  <option value="">Not set (shown in the first tab)</option>
+                  <option *ngFor="let t of testSubSections" [value]="t.id">{{ t.label }}</option>
+                </select>
+              </div>
+
               <div class="form-group">
                 <label class="form-label">Subtitle / Focus</label>
                 <input
@@ -361,6 +370,11 @@ export class SolutionsListComponent implements OnInit {
     { label: 'Pipeline', value: 'pipeline' },
   ];
   selectedStage = 'all';
+  /** Tab ids on the public /solutions/test page (components/SolutionStageTemplate + app/solutions/test/page.tsx) */
+  readonly testSubSections = [
+    { id: 'tested-and-ready-for-scale', label: 'Evidence built, ready for adoption' },
+    { id: 'designed-to-test', label: 'Designed to test' },
+  ];
   loading = false;
   saving = false;
 
@@ -589,15 +603,20 @@ export class SolutionsListComponent implements OnInit {
       subtitle: '',
       badge: 'National Pilot',
       description: '',
-      image_url: '/baby.jpg'
+      image_url: '/baby.jpg',
+      sub_section_id: ''
     };
     this.isModalOpen = true;
   }
 
   openEditModal(p: SolutionProject) {
     this.editingId = p.id;
-    this.formData = { ...p };
+    this.formData = { ...p, sub_section_id: p.sub_section_id || '' };
     this.isModalOpen = true;
+  }
+
+  isTestStage(stageId?: string): boolean {
+    return (stageId || '').trim().toLowerCase() === 'test';
   }
 
   closeModal() {
@@ -610,6 +629,13 @@ export class SolutionsListComponent implements OnInit {
       this.showToast('Title, stage, and description are required', 'error');
       return;
     }
+
+    // Sub-sections only apply to the Test page; clear them for other stages ('' clears on update)
+    const tab = this.isTestStage(this.formData.stage_id)
+      ? this.testSubSections.find(t => t.id === this.formData.sub_section_id)
+      : undefined;
+    this.formData.sub_section_id = tab?.id ?? '';
+    this.formData.sub_section_title = tab?.label ?? '';
 
     this.saving = true;
 

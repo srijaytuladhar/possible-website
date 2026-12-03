@@ -1,24 +1,43 @@
-import { NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
-import { getAuthUser } from '@/lib/auth';
+import { requirePermission } from '@/lib/permissions';
+import { appendDateRange, appendSearch } from '@/lib/list-filters';
 import { jsonResponse, errorResponse, handleOptions } from '@/lib/cors';
 
 export async function OPTIONS() {
   return handleOptions();
 }
 
-// GET all donations (Super Admin only)
+// GET donations (Super Admin only, enforced via the DONATIONS permission)
+// Query params: search, status, type, campaign, from (YYYY-MM-DD), to (YYYY-MM-DD)
 export async function GET(req: NextRequest) {
-  const auth = getAuthUser(req);
-  if (!auth) {
-    return errorResponse('Unauthorized: Admin access required', 401);
-  }
-  if (auth.role !== 'SUPER_ADMIN') {
-    return errorResponse('Forbidden: Super Admin access required for donation records', 403);
-  }
+  const guard = requirePermission(req, 'DONATIONS', 'view');
+  if (guard instanceof NextResponse) return guard;
 
   try {
-    const res = await query('SELECT * FROM donations ORDER BY created_at DESC');
+    const sp = req.nextUrl.searchParams;
+    const conditions: string[] = [];
+    const params: unknown[] = [];
+
+    appendSearch(conditions, params, sp.get('search'), ['donor_name', 'donor_email', 'transaction_id', 'campaign', 'message']);
+
+    const exactFilters: [string, string][] = [
+      ['status', 'status'],
+      ['type', 'donation_type'],
+      ['campaign', 'campaign'],
+    ];
+    for (const [param, column] of exactFilters) {
+      const value = sp.get(param);
+      if (value && value !== 'ALL') {
+        params.push(value);
+        conditions.push(`${column} = $${params.length}`);
+      }
+    }
+
+    appendDateRange(conditions, params, sp.get('from'), sp.get('to'));
+
+    const where = conditions.length ? ` WHERE ${conditions.join(' AND ')}` : '';
+    const res = await query(`SELECT * FROM donations${where} ORDER BY created_at DESC`, params);
     return jsonResponse({
       success: true,
       donations: res.rows,

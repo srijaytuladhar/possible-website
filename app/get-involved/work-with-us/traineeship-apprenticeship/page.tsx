@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import ApplyButton from "@/components/ApplyButton";
 import { ArrowLeft, MapPin, Briefcase, Calendar, ArrowRight } from "lucide-react";
 
 interface TraineeshipOpportunity {
@@ -125,19 +126,14 @@ export default function TraineeshipApprenticeshipPage() {
               )}
 
               {/* Action Button */}
-              {opp.link_url && (
-                <div className="pt-2">
-                  <a
-                    href={opp.link_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-secondary-blue text-white text-sm font-semibold hover:bg-secondary-blue/90 hover:shadow-md transition-all group"
-                  >
-                    <span>Apply for this opportunity</span>
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </a>
-                </div>
-              )}
+              <ApplyButton
+                value={opp.link_url}
+                jobTitle={opp.title}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-secondary-blue text-white text-sm font-semibold hover:bg-secondary-blue/90 hover:shadow-md transition-all group"
+              >
+                <span>Apply for this opportunity</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </ApplyButton>
             </div>
           ))}
         </div>

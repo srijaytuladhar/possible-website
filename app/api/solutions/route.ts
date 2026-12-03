@@ -58,9 +58,15 @@ export async function POST(req: NextRequest) {
       link_url,
       publications,
       sort_order,
+      sub_section_id,
+      sub_section_title,
     } = body;
 
-    if (!title || !stage_id || !description) {
+    // Stage values are category slugs ('scale', 'test', ...). Normalise so filters and
+    // the public stage pages always match regardless of casing/whitespace sent by a client.
+    const cleanStage = typeof stage_id === 'string' ? stage_id.trim().toLowerCase() : '';
+
+    if (!title || !cleanStage || !description) {
       return errorResponse('Title, stage, and description are required', 400);
     }
 
@@ -68,13 +74,13 @@ export async function POST(req: NextRequest) {
 
     const res = await query(
       `INSERT INTO solutions_projects 
-      (title, slug, stage_id, subtitle, badge, description, image_url, link_text, link_url, publications_json, sort_order)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, COALESCE($11, 0))
+      (title, slug, stage_id, subtitle, badge, description, image_url, link_text, link_url, publications_json, sort_order, sub_section_id, sub_section_title)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, COALESCE($11, 0), $12, $13)
       RETURNING *`,
       [
         title,
         cleanSlug,
-        stage_id,
+        cleanStage,
         subtitle || '',
         badge || '',
         description,
@@ -83,6 +89,8 @@ export async function POST(req: NextRequest) {
         link_url || '',
         JSON.stringify(publications || []),
         sort_order,
+        sub_section_id ? String(sub_section_id).trim() : null,
+        sub_section_title ? String(sub_section_title).trim() : null,
       ]
     );
 

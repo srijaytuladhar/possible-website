@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { query } from '@/lib/db';
 import { getAuthUser, canWriteContent, logAudit } from '@/lib/auth';
 import { jsonResponse, errorResponse, unauthorizedResponse, forbiddenResponse, handleOptions } from '@/lib/cors';
+import { isValidApplyLink, APPLY_LINK_ERROR } from '@/lib/apply-link';
 
 export async function OPTIONS() {
   return handleOptions();
@@ -52,7 +53,14 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const employment_type = body.employment_type !== undefined ? body.employment_type : current.employment_type;
     const description = body.description !== undefined ? body.description : current.description;
     const requirements = body.requirements !== undefined ? body.requirements : current.requirements;
-    const link_url = body.link_url !== undefined ? body.link_url : current.link_url;
+    let link_url = current.link_url;
+    if (body.link_url !== undefined) {
+      const cleanLinkUrl = typeof body.link_url === 'string' ? body.link_url.trim() : '';
+      if (cleanLinkUrl && !isValidApplyLink(cleanLinkUrl)) {
+        return errorResponse(`Invalid Link / Apply URL. ${APPLY_LINK_ERROR}`, 400);
+      }
+      link_url = cleanLinkUrl || null;
+    }
     const image_url = body.image_url !== undefined ? body.image_url : current.image_url;
     const deadline = body.deadline !== undefined ? body.deadline : current.deadline;
     const sort_order = body.sort_order !== undefined ? parseInt(body.sort_order, 10) : current.sort_order;

@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { query } from '@/lib/db';
 import { getAuthUser, canWriteContent, logAudit } from '@/lib/auth';
 import { jsonResponse, errorResponse, unauthorizedResponse, forbiddenResponse, handleOptions } from '@/lib/cors';
+import { isValidApplyLink, APPLY_LINK_ERROR } from '@/lib/apply-link';
 
 export async function OPTIONS() {
   return handleOptions();
@@ -79,6 +80,11 @@ export async function POST(req: NextRequest) {
       return errorResponse('Title and description are required', 400);
     }
 
+    const cleanLinkUrl = typeof link_url === 'string' ? link_url.trim() : '';
+    if (cleanLinkUrl && !isValidApplyLink(cleanLinkUrl)) {
+      return errorResponse(`Invalid Link / Apply URL. ${APPLY_LINK_ERROR}`, 400);
+    }
+
     const res = await query(
       `INSERT INTO work_with_us_items
        (section_type, title, subtitle, department, location, employment_type, description, requirements, link_url, image_url, deadline, sort_order, is_published)
@@ -93,7 +99,7 @@ export async function POST(req: NextRequest) {
         employment_type || null,
         description,
         requirements || null,
-        link_url || null,
+        cleanLinkUrl || null,
         image_url || null,
         deadline || null,
         parseInt(sort_order, 10) || 0,
