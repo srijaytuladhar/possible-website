@@ -94,12 +94,12 @@ function DonateBanner({ title }: { title: string }) {
 export default function PipelinePage() {
   const introText = (
     <div className="bg-zinc-50/70 border border-zinc-300 rounded-2xl p-6 sm:p-8 text-zinc-700 text-[15px] sm:text-[16px] font-normal leading-relaxed text-left">
-      Explore the culturally grounded solutions in our pipeline. We are actively seeking collaborative partners and resources to move these solutions into action. If you are interested in collaborating, please connect with us at{" "}
+      Drawing on nearly two decades of work within Nepal’s public health system, we are developing new approaches to some of the most pressing gaps we see in communities. These include culturally grounded ways to nurture young children’s mental wellbeing in public schools, technology-supported supervision that helps frontline health workers deliver better care, and responses to the mental health effects of climate change and violence on women, adolescents, and families in vulnerable communities. Each is at an early stage and shaped by what we have learned on the ground. We are seeking collaborators and funders who share these priorities and want to help turn these ideas into action. To start a conversation, please write to{" "}
       <a 
-        href="mailto:research@possiblehealth.org" 
-        className="text-zinc-800 hover:text-zinc-950 underline underline-offset-2 transition-colors"
+        href="mailto:innovate@possiblehealth.org" 
+        className="text-primary-pink hover:text-primary-pink/80 transition-colors"
       >
-        research@possiblehealth.org
+        innovate@possiblehealth.org
       </a>
       .
     </div>

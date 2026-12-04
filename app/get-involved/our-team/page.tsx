@@ -321,6 +321,8 @@ function TeamPageContent() {
       key: "team-members",
       label: "TEAM MEMBERS",
       title: "TEAM MEMBERS",
+      bannerImage: "/dhulikhel.JPG",
+      bannerAlt: "Possible Team Members",
       colorHex: "#ED2E84",
       bgClass: "bg-primary-pink",
       activeColor: "pink" as const,
@@ -330,6 +332,8 @@ function TeamPageContent() {
       key: "nepal-board",
       label: "SAMBHAV (POSSIBLE) BOARD – NEPAL",
       title: "SAMBHAV (POSSIBLE) BOARD – NEPAL",
+      bannerImage: "/board.jpg",
+      bannerAlt: "Sambhav (Possible) Board – Nepal",
       colorHex: "#1C8FA0",
       bgClass: "bg-secondary-blue",
       activeColor: "blue" as const,
@@ -339,6 +343,8 @@ function TeamPageContent() {
       key: "us-board",
       label: "POSSIBLE BOARD – US",
       title: "POSSIBLE BOARD – US",
+      bannerImage: "/Possiblehimalaya.jpg",
+      bannerAlt: "Possible Board – US",
       colorHex: "#823A8C",
       bgClass: "bg-accent-purple",
       activeColor: "purple" as const,
@@ -355,10 +361,11 @@ function TeamPageContent() {
       <div className="w-full max-w-5xl mx-auto mb-0">
         <div className="relative w-full h-[250px] sm:h-[330px] md:h-[410px] rounded-t-3xl sm:rounded-t-[2rem] overflow-hidden shadow-xs">
           <Image
-            src="/board.jpg"
-            alt="Possible Team & Board"
+            key={currentTab.bannerImage}
+            src={currentTab.bannerImage}
+            alt={currentTab.bannerAlt}
             fill
-            className="object-cover object-[center_22%]"
+            className="object-cover object-[center_22%] animate-in fade-in duration-300"
             priority
           />
           <div className="absolute inset-0 bg-black/15 pointer-events-none" />

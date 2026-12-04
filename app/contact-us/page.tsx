@@ -7,7 +7,7 @@ export default function ContactUs() {
   const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" });
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [hoveredOffice, setHoveredOffice] = useState<number | null>(null);
+  const [hoveredMapOffice, setHoveredMapOffice] = useState<number | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -45,8 +45,8 @@ export default function ContactUs() {
       phone: "9822999300",
       phoneRaw: "+9779822999300",
       icon: MapPin,
-      badgeColor: "bg-primary-pink/10 text-primary-pink",
-      mapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3532.186638069502!2d85.3283281762557!3d27.711545625026938!2m3!1f0!1f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39eb190bb4663df7%3A0xe510b64d1f2e247!2sBhim%20Plaza!5e0!3m2!1sen!2snp!4v1719638421832!5m2!1sen!2snp",
+      badgeColor: "bg-primary-pink text-white shadow-sm shadow-primary-pink/25 hover:bg-primary-pink/90",
+      mapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3532.186638069502!2d85.3283281762557!3d27.711545625026938!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39eb190bb4663df7%3A0xe510b64d1f2e247!2sBhim%20Plaza!5e0!3m2!1sen!2snp!4v1719638421832!5m2!1sen!2snp",
       mapsLink: "https://maps.google.com/?q=Bhim+Plaza+Naxal+Kathmandu+Nepal",
       hours: "Mon–Fri, 9:00 AM – 5:00 PM (except public holidays)"
     },
@@ -58,14 +58,14 @@ export default function ContactUs() {
       phoneRaw: "",
       icon: Building,
       badgeColor: "bg-secondary-blue/10 text-secondary-blue",
-      mapUrl: "", // Map disabled for U.S. mailing address
+      mapUrl: "",
       mapsLink: "https://maps.google.com/?q=99+Wall+Street+New+York+NY+10005",
       hours: ""
     }
   ];
 
   const emailGrid = [
-    { label: "General Enquiries", email: "answers@possiblehealth.org", desc: "" },
+    { label: "General Inquiries", email: "answers@possiblehealth.org", desc: "" },
     { label: "Donations & Support", email: "donations@possiblehealth.org", desc: "" },
     { label: "Research and Innovation", email: "innovate@possiblehealth.org", desc: "" },
   ];
@@ -77,7 +77,7 @@ export default function ContactUs() {
 
   return (
     <div className="mx-auto max-w-6xl w-full px-6 sm:px-8 py-12 flex flex-col flex-1 space-y-12 animate-in fade-in duration-300 bg-white">
-      {/* Side-by-Side Grid: Locations on Left, Email Enquiries on Right */}
+      {/* Side-by-Side Grid: Locations on Left, Email Inquiries on Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         {/* Left Side: Locations */}
         <section className="lg:col-span-7 space-y-6">
@@ -88,16 +88,19 @@ export default function ContactUs() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {offices.map((office, idx) => {
               const Icon = office.icon;
+              const isMapVisible = hoveredMapOffice === idx && Boolean(office.mapUrl);
+
               return (
                 <div
                   key={idx}
-                  onMouseEnter={() => setHoveredOffice(idx)}
-                  onMouseLeave={() => setHoveredOffice(null)}
+                  onMouseLeave={() => {
+                    if (hoveredMapOffice === idx) setHoveredMapOffice(null);
+                  }}
                   className="p-6 bg-zinc-50 border border-zinc-100 rounded-2xl hover:border-zinc-200 transition-all duration-300 flex flex-col justify-between min-h-[260px] shadow-sm hover:shadow-md relative overflow-hidden"
                 >
-                  {hoveredOffice === idx && office.mapUrl ? (
-                    /* Full-card Google Map Preview on hover */
-                    <div className="absolute inset-0 w-full h-full bg-zinc-100 animate-in fade-in duration-300">
+                  {isMapVisible ? (
+                    /* Full-card Google Map Preview triggered when hovering the map icon */
+                    <div className="absolute inset-0 w-full h-full bg-zinc-100 animate-in fade-in duration-200">
                       <iframe
                         src={office.mapUrl}
                         width="100%"
@@ -109,12 +112,23 @@ export default function ContactUs() {
                       ></iframe>
                     </div>
                   ) : (
-                    /* Info view when not hovered or no mapUrl */
-                    <div className="flex flex-col justify-between h-full w-full animate-in fade-in duration-200">
+                    /* Info view (stays visible when hovering elsewhere on the card) */
+                    <div className="flex flex-col justify-between h-full w-full">
                       <div>
-                        <div className={`p-2.5 rounded-xl w-fit mb-4 ${office.badgeColor}`}>
-                          <Icon className="h-5 w-5" />
-                        </div>
+                        {office.mapUrl ? (
+                          <div
+                            onMouseEnter={() => setHoveredMapOffice(idx)}
+                            title="Hover to view map"
+                            aria-label={`View ${office.country} on map`}
+                            className={`p-2.5 rounded-xl w-fit mb-4 transition-all cursor-pointer ${office.badgeColor}`}
+                          >
+                            <Icon className="h-5 w-5" />
+                          </div>
+                        ) : (
+                          <div className={`p-2.5 rounded-xl w-fit mb-4 ${office.badgeColor}`}>
+                            <Icon className="h-5 w-5" />
+                          </div>
+                        )}
 
                         <span className="text-[12px] font-bold text-zinc-400 uppercase tracking-widest block mb-1">
                           {office.country}
@@ -153,11 +167,11 @@ export default function ContactUs() {
           </div>
         </section>
 
-        {/* Right Side: Email Enquiries */}
+        {/* Right Side: Email Inquiries */}
         <section className="lg:col-span-5 space-y-6">
           <div className="flex items-center gap-3 border-b border-zinc-100 pb-3">
-            <Mail className="h-5 w-5 text-secondary-blue" />
-            <h2 className="text-xl font-semibold text-zinc-950 uppercase tracking-wider">EMAIL ENQUIRIES</h2>
+            <Mail className="h-5 w-5 text-primary-pink" />
+            <h2 className="text-xl font-semibold text-zinc-950 uppercase tracking-wider">EMAIL INQUIRIES</h2>
           </div>
           <div className="flex flex-col gap-4">
             {emailGrid.map((item, idx) => (
@@ -168,7 +182,7 @@ export default function ContactUs() {
                 ) : null}
                 <a
                   href={`mailto:${item.email}`}
-                  className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-secondary-blue hover:text-secondary-blue/80 transition-colors pt-0.5"
+                  className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-primary-pink hover:text-primary-pink/90 transition-colors pt-0.5"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   <span>{item.email}</span>

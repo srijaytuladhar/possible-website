@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import SolutionStageTemplate, { SolutionSubSectionType } from "@/components/SolutionStageTemplate";
 
-// Inline Share Button with matching Secondary Blue theme for Test page
+// Inline Share Button styled identically to the Fund button (solid secondary-blue pill)
 function ShareButton({ title, url }: { title: string; url?: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -38,13 +39,13 @@ function ShareButton({ title, url }: { title: string; url?: string }) {
     <button
       type="button"
       onClick={handleShare}
-      className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all hover:opacity-80 active:scale-95 cursor-pointer text-secondary-blue bg-secondary-blue/10 border-secondary-blue/20"
+      className="inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-full bg-secondary-blue hover:bg-secondary-blue/90 text-white text-xs font-semibold transition-all active:scale-95 shadow-2xs cursor-pointer"
       aria-label="Share"
     >
       {copied ? (
         <>
           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
           </svg>
           <span>Copied!</span>
         </>
@@ -65,13 +66,26 @@ function ShareButton({ title, url }: { title: string; url?: string }) {
   );
 }
 
+// Inline Donate Pill Button with matching Secondary Blue theme
+function DonateActionLink({ label }: { label: string }) {
+  return (
+    <Link
+      href="/donate"
+      className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-secondary-blue hover:bg-secondary-blue/90 text-white text-xs font-semibold transition-all active:scale-95 shadow-2xs"
+    >
+      {label}
+    </Link>
+  );
+}
+
 export default function TestPage() {
   const subSections: SolutionSubSectionType[] = [
     {
       subSectionId: "tested-and-ready-for-scale",
       subSectionTitle: "2.1 EVIDENCE BUILT, READY FOR ADOPTION",
       tabLabel: "EVIDENCE BUILT, READY FOR ADOPTION",
-      subSectionSubtitle: "Interventions validated through rigorous clinical and implementation trials, prepared for integration into national health systems.",
+      subSectionSubtitle:
+        "Interventions validated through rigorous clinical and implementation trials, prepared for integration into national health systems.",
       badge: "Scale Readiness",
       projects: [
         {
@@ -84,16 +98,16 @@ export default function TestPage() {
                 Problem:
               </strong>
               <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
-                Women in low- and middle-income countries like Nepal have fewer options to leave abusive relationships and often live in multi-generational households, where intimate partner violence (IPV) is influenced by several key family members (Pun et al., 2019; Shai et al., 2019).
+                Women in low- and middle-income countries like Nepal often live in multi-generational households and have fewer options to leave abusive relationships. In these contexts, intimate partner violence (IPV) may be influenced by several key family members (Pun et al., 2019; Shai et al., 2019). IPV is a well-established contributor to mental health conditions, often doubling the prevalence of depression. However, there is limited support for women who can’t leave their abusive relationships and continue to experience violence, negatively affecting their mental health.
               </p>
             </div>,
 
             <div key="solution" className="space-y-1.5 pt-2">
               <strong className="font-semibold text-zinc-950 block text-[17px]">
-                Proposed Solution:
+                Our Solution:
               </strong>
               <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
-                We designed MILAP, a culturally adapted multi-component family-based intervention that engages women experiencing IPV, their husbands and mothers-in-law (a key family member influencing IPV in Nepali context) to reduce IPV and improve the mental well-being of married women. It consists of nine sessions on how to improve communication, manage stress and difficult emotions, and build healthier relationships.
+                Talking to people in the community, we found that violence-free homes often had a supportive mother-in-law. So we carefully built a new intervention, MILAP (meaning “reunion/reconciliation” in Nepali), a culturally adapted multi-component family-based intervention engaging women experiencing IPV, their husbands and mothers-in-law. We first bring the mother-in-law in to shield the woman from family violence. Then we bring the husband and teach him communication and emotion regulation skills. MILAP consists of nine sessions focused on improving communication, managing stress and difficult emotions, and building healthier relationships.
               </p>
             </div>,
 
@@ -105,60 +119,89 @@ export default function TestPage() {
                 The two phases of pilot studies showed:
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-zinc-700 font-light text-[16px] leading-relaxed">
-                <li>Improved depressive symptoms</li>
-                <li>Reduced incidences of domestic violence</li>
+                <li>
+                  <strong>MILAP is Safe and Accepted by families:</strong> MILAP was accepted by families, including husbands and MILs, and showed no sign of additional risk to women experiencing violence.
+                </li>
+                <li>
+                  <strong>Improved relationships and empowered women:</strong> MILAP improved family and spousal relationships, fostered women’s involvement in family decision making, and enhanced women’s mobility, social networks and access to health services.
+                </li>
+                <li>
+                  <strong>Less violence at home:</strong> women reporting IPV dropped from 52.5% before receiving intervention to 7.1% afterwards.
+                </li>
+                <li>
+                  <strong>Fewer women experiencing depression:</strong> the percentage of women experiencing moderate to severe depressive symptoms declined from 68.8% before the intervention to 3.6% afterwards.
+                </li>
               </ul>
             </div>,
 
-            <p key="closing" className="pt-3 font-medium text-zinc-900 text-[16px] leading-relaxed">
-              After two successful pilot studies, we are currently testing MILAP through a randomized controlled trial with 300 families in Nepal. This five-year study, funded by the National Institute of Mental Health, will help us understand the impact of MILAP, and prepare for a larger scale.
-            </p>,
+            <div key="whats-next" className="space-y-1.5 pt-2">
+              <strong className="font-semibold text-zinc-950 block text-[17px]">
+                What’s Next:
+              </strong>
+              <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
+                Following two successful pilots, we are currently testing MILAP with 300 families and measuring what it costs, as we prepare to scale it up. We are also developing a plan to integrate MILAP into a government-run, community health worker-led longitudinal care program.
+              </p>
+            </div>,
 
-            <div key="share" className="pt-3">
+            <div key="actions" className="pt-3 flex items-center gap-3 flex-wrap">
+              <DonateActionLink label="Fund this to adapt" />
               <ShareButton title="MILAP — For intimate partner violence and mental health" />
             </div>
           ],
           image: "/solutions_test/MILAP.jpg",
           publications: [
             {
-              title: "A multi-component family intervention to lower depression and address intimate partner violence (MILAP).",
-              link: "https://pubmed.ncbi.nlm.nih.gov/41680806/"
+              title:
+                "A multi-component family intervention to lower depression and address intimate partner violence (MILAP) among young married women in Nepal: a study protocol for a randomized controlled trial.",
+              link: "https://link.springer.com/article/10.1186/s13063-026-09507-8"
             },
             {
               title: "Supporting women who cannot leave an abusive relationship.",
-              link: "https://pubmed.ncbi.nlm.nih.gov/41581524/"
+              link: "https://www.thelancet.com/journals/lanpsy/article/PIIS2215-0366(25)00400-6/fulltext"
             },
             {
-              title: "Behind the Seen: Searching for Peace in a House With Violence.",
-              link: "https://doi.org/10.7326/ANNALS-25-04504"
+              title: "Behind the seen: Searching for peace in a house with violence.",
+              link: "https://journals.plos.org/globalpublichealth/article?id=10.1371/journal.pgph.0001512"
             },
             {
-              title: "Daughters-in-law's perceptions and experiences with MILAP.",
-              link: "https://pubmed.ncbi.nlm.nih.gov/41484672/"
+              title:
+                "Daughters-in-law's perceptions and experiences with MILAP, a family-based intervention to reduce intimate partner violence and improve mental health in Nepal.",
+              link: "https://link.springer.com/article/10.1007/s00737-025-01643-5"
             }
           ]
         },
         {
           id: "become",
           title: "BECOME",
-          subtitle: "Bringing integrated mental health and NCD care closer to home",
+          subtitle: "A home-based behavioral health intervention for NCD and MH conditions",
           description: [
             <div key="problem" className="space-y-1.5">
               <strong className="font-semibold text-zinc-950 block text-[17px]">
                 Problem:
               </strong>
               <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
-                Mental health conditions such as depression and anxiety often occur together with chronic diseases like high blood pressure and diabetes. Both are driven by shared risks, including stress, isolation, tobacco use, inactivity, poor diet and treatment non-adherence.
+                Depression and anxiety often occur together with high blood pressure and diabetes. These conditions share common risks, including stress, isolation, tobacco use, inactivity, poor diet, and not taking medicine as prescribed. Counselling can help with both, but in Nepal, most patients receive only medicine. Doctors and nurses often have little time with each patient, are rarely trained in counselling, and do not always see its value. Community health workers (CHWs) can fill this gap, but they often give general advice, which rarely changes habits. Their work is also not always valued by health workers and health system leaders.
               </p>
             </div>,
 
             <div key="solution" className="space-y-1.5 pt-2">
               <strong className="font-semibold text-zinc-950 block text-[17px]">
-                Proposed Solution:
+                Our Solution:
               </strong>
               <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
-                We designed BECOME (Behavioral Community-based COmbined Intervention for MEntal Health and NCDs) a home-based integrated behavioral intervention delivered by community health workers (CHWs). It combines stress reduction, behavioral activation, and motivational interviewing to treat common mental health conditions and non-communicable diseases together.
+                We designed BECOME (Behavioral Community-based COmbined Intervention for MEntal Health and NCDs), a home-based integrated behavioral intervention delivered by CHWs for depression and anxiety, and non-communicable diseases (hypertension and diabetes) together. BECOME works through three strategies:
               </p>
+              <ol className="list-decimal pl-5 space-y-1.5 text-zinc-700 font-light text-[16px] leading-relaxed pt-1">
+                <li>
+                  Train and support CHWs in behavioral activation, stress management, and motivational interviewing (a counseling style that helps patients to link healthy behaviors to what matters most to them, rather than giving advice), backed by an mHealth app for real-time guidance and supervisor feedback.
+                </li>
+                <li>
+                  <strong>Bring doctors along:</strong> CHWs train doctors to manage their own stress. Doctors learn, often without realizing, the value of good counseling and recommend it to patients.
+                </li>
+                <li>
+                  <strong>Engage leaders:</strong> CHWs present patient stories to health system leaders, who see CHWs working in collaboration with clinicians worth paying and supporting.
+                </li>
+              </ol>
             </div>,
 
             <div key="impact" className="space-y-2 pt-2">
@@ -166,24 +209,39 @@ export default function TestPage() {
                 Impact:
               </strong>
               <p className="text-zinc-700 font-light text-[16px]">
-                We are currently conducting a rigorous implementation-effectiveness study of BECOME by expanding Nepal’s national community health worker program to deliver home-based care for chronic conditions and mental health. Supported by the Community Health Information System (CHIS) for data-driven care, we expect to see:
+                We are currently testing BECOME with 700 patients within the public healthcare system, by training and supporting community health workers employed by the Government of Nepal. We are also measuring what it costs to deliver BECOME, to prepare for scale-up. We expect to see:
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-zinc-700 font-light text-[16px] leading-relaxed">
-                <li>Improved depression and anxiety symptoms</li>
-                <li>Better-controlled blood pressure and diabetes</li>
-                <li>Acceptable, feasible and cost-effective integration of BECOME into the national community health worker program</li>
+                <li>Patients reporting fewer and milder symptoms of depression and anxiety</li>
+                <li>Patients showing better control of blood pressure and blood sugar</li>
+                <li>
+                  Patients adopting healthier daily habits, for example, more physical activity, less tobacco use, healthier food eating habits, taking their medicine regularly, and attending regular clinic follow up
+                </li>
+                <li>
+                  A program the government can sustain well delivered by CHWs, integrating within the existing primary health system.
+                </li>
               </ul>
             </div>,
 
-            <div key="share" className="pt-3">
-              <ShareButton title="BECOME — Bringing integrated mental health and NCD care closer to home" />
+            <div key="whats-next" className="space-y-1.5 pt-2">
+              <strong className="font-semibold text-zinc-950 block text-[17px]">
+                What’s Next:
+              </strong>
+              <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
+                We are working with municipalities to integrate BECOME into the routine practice, following our pathway to scale.
+              </p>
+            </div>,
+
+            <div key="actions" className="pt-3 flex items-center gap-3 flex-wrap">
+              <DonateActionLink label="Fund this to adapt" />
+              <ShareButton title="BECOME — A home-based behavioral health intervention for NCD and MH conditions" />
             </div>
           ],
           image: "/solutions_test/BECOME.jpg",
           publications: [
             {
-              title: "A type II hybrid implementation-effectiveness study of the BECOME intervention.",
-              link: "https://pubmed.ncbi.nlm.nih.gov/41580851/"
+              title: "BECOME intervention: study protocol for a stepped wedge cluster randomized controlled trial.",
+              link: "https://link.springer.com/article/10.1186/s13063-026-09457-1"
             },
             {
               title: "Cross-cultural adaptation of motivational interviewing for use in rural Nepal.",
@@ -194,7 +252,7 @@ export default function TestPage() {
               link: "https://pubmed.ncbi.nlm.nih.gov/37858578/"
             },
             {
-              title: "Strengthening community health system through longitudinal care: From pilot to scale",
+              title: "Strengthening Community Health Systems Through Longitudinal Care",
               link: "/solutions/scale#longitudinal-care"
             }
           ]
@@ -209,16 +267,16 @@ export default function TestPage() {
                 Problem:
               </strong>
               <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
-                Many people living with HIV, especially among young people, find it hard to continue their treatment. As a result, many do not reach viral suppression, and HIV remains one of the leading causes of death among adolescents globally.
+                Globally, depression is a leading cause of disability, with more than 80% of its burden occurring in low- and middle-income countries (LMICs). Evidence-based treatments for depression are increasingly available, but adherence is often poor, and the same is true for many people living with HIV, especially young people. Clinicians counsel patients to stay on treatment, but usually by telling them what they “should” or “shouldn’t” do. There are proven counseling techniques that help clinicians see things from the patient’s point of view instead of shaming them, but these skills take time to build and are easy to lose, so clinicians slip back into old habits.
               </p>
             </div>,
 
             <div key="solution" className="space-y-1.5 pt-2">
               <strong className="font-semibold text-zinc-950 block text-[17px]">
-                Proposed Solution:
+                Our Solution:
               </strong>
               <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
-                COMMIT is an mHealth app designed with people with lived experience, health workers and the government to support healthcare providers in motivating patients to stay engaged in their treatment and care.
+                COMMIT is an mHealth app designed with people with lived experience, health workers and the government, to support healthcare providers to motivate patients to stay engaged in their treatment and care. We treat counseling as a skill to be coached. We ask counselors to audio record a visit, with the patient’s consent, and review it with an expert for specific feedback to improve their counseling skills.
               </p>
             </div>,
 
@@ -227,42 +285,49 @@ export default function TestPage() {
                 Impact:
               </strong>
               <p className="text-zinc-700 font-light text-[16px]">
-                Our 9-month pilot trial to assess acceptability and feasibility of COMMIT among health care workers and patients to improve treatment adherence and clinical outcomes showed:
+                We tested COMMIT to help young people with HIV and separately, patients with depression, to help them regularly take medicines:
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-zinc-700 font-light text-[16px] leading-relaxed">
                 <li>High acceptance by health care workers</li>
-                <li>Improved treatment compliance over time among young people living HIV</li>
+                <li>Supportive supervision helped maintaining motivational interviewing skills</li>
               </ul>
             </div>,
 
-            <p key="closing" className="pt-3 font-medium text-zinc-900 text-[16px] leading-relaxed">
-              Based on the findings that stigma is one barrier to treatment adherence, we co-designed INCLUDE, a digital health intervention that addresses intersectional stigma experienced by people living with HIV in healthcare settings of Nepal. We are currently testing its acceptability, feasibility and preliminary impact.
-            </p>,
+            <div key="whats-next" className="space-y-1.5 pt-2">
+              <strong className="font-semibold text-zinc-950 block text-[17px]">
+                What’s Next:
+              </strong>
+              <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
+                Based on this study’s finding that stigma is one barrier to HIV treatment adherence, we co-designed INCLUDE, a digital health intervention that addresses intersectional stigma experienced by people living with HIV in healthcare settings of Nepal. We are currently testing its acceptability, feasibility and preliminary impact.
+              </p>
+            </div>,
 
-            <div key="share" className="pt-3">
+            <div key="actions" className="pt-3 flex items-center gap-3 flex-wrap">
+              <DonateActionLink label="Fund this to adapt" />
               <ShareButton title="COMMIT — Improving treatment compliance using mHealth app" />
             </div>
           ],
           image: "/solutions_test/commit_updated.jpg",
           publications: [
             {
-              title: "Community health workers' barriers and facilitators to use a novel mHealth tool for motivational interviewing.",
-              link: "https://pubmed.ncbi.nlm.nih.gov/38990929/"
+              title:
+                "Community health workers' barriers and facilitators to use a novel mHealth tool for motivational interviewing to improve adherence to care among youth living with HIV in rural Nepal.",
+              link: "https://journals.plos.org/globalpublichealth/article?id=10.1371/journal.pgph.0002911"
             },
             {
               title: "Cross-cultural adaptation of motivational interviewing for use in rural Nepal.",
-              link: "https://pubmed.ncbi.nlm.nih.gov/33794990/"
+              link: "https://link.springer.com/article/10.1186/s40359-021-00557-y"
             },
             {
-              title: "Improving the quality of global mental health services with digital tools.",
+              title: "Improving the quality of global mental health services with digital tools: Best practices and lessons learned from rural Nepal.",
               link: "https://doi.org/10.1007/s41347-024-00389-8"
             }
           ]
         },
         {
-          id: "perinatal-mh",
-          title: "PERINATAL-Mental Health",
-          subtitle: "Integrating perinatal mental health into Community Health Worker-led longitudinal care",
+          id: "perinatal-mental-health",
+          title: "Perinatal Mental Health",
+          subtitle: "Integrating perinatal mental health into routine Community Health Worker-led longitudinal care",
           description: [
             <div key="problem" className="space-y-1.5">
               <strong className="font-semibold text-zinc-950 block text-[17px]">
@@ -275,7 +340,7 @@ export default function TestPage() {
 
             <div key="solution" className="space-y-1.5 pt-2">
               <strong className="font-semibold text-zinc-950 block text-[17px]">
-                Proposed Solution:
+                Our Solution:
               </strong>
               <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
                 We developed an evidence-based intervention for perinatal depression by integrating WHO Thinking Healthy Programme (THP) into an existing longitudinal community health worker (CHW) program that follows women over time. Instead of offering mental health care as a separate service, CHWs deliver THP during their ongoing contacts with women throughout the perinatal period, which supports continuity of care and reduces the stigma of seeking mental health services.
@@ -287,42 +352,53 @@ export default function TestPage() {
                 Impact:
               </strong>
               <p className="text-zinc-700 font-light text-[16px]">
-                Our implementation research in adapting and integrating the WHO's Thinking Healthy Programme (THP) into the existing CHW program of Dolakha, Nepal found:
+                Our experience in adapting and integrating the THP into the existing CHW program in one of the districts found:
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-zinc-700 font-light text-[16px] leading-relaxed">
-                <li>Decline in depressive symptoms</li>
-                <li>High acceptability and perceived usefulness among both CHWs and women</li>
+                <li>Decline in depressive symptoms, with EPDS score reduction from 12.6 to 3.9 by 9 months</li>
+                <li>High acceptability and perceived usefulness among both CHWs and women, with 98.1% THP session completion rate</li>
+                <li>CHWs’ constant community presence, and supportive supervision normalized mental health conversation overcoming initial barriers.</li>
               </ul>
             </div>,
 
-            <div key="share" className="pt-3">
-              <ShareButton title="PERINATAL-Mental Health — Integrating perinatal mental health into Community Health Worker-led longitudinal care" />
+            <div key="whats-next" className="space-y-1.5 pt-2">
+              <strong className="font-semibold text-zinc-950 block text-[17px]">
+                What’s Next:
+              </strong>
+              <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
+                We are advocating with government, health workers, and communities to integrate mental health care in routine care for pregnant women and new mothers. We are also working with local municipalities to offer these services to more women through CHWs.
+              </p>
+            </div>,
+
+            <div key="actions" className="pt-3 flex items-center gap-3 flex-wrap">
+              <DonateActionLink label="Support us to scale" />
+              <ShareButton title="Perinatal Mental Health — Integrating perinatal mental health into routine Community Health Worker-led longitudinal care" />
             </div>
           ],
           image: "/solutions_test/perinatal.jpg",
           publications: [
             {
-              title: "Postpartum contraception outcomes of an integrated community health worker intervention in rural Nepal.",
+              title: "Postpartum contraception outcomes from a pre-post effectiveness-implementation study of an integrated community health worker intervention in rural Nepal.",
               link: "https://doi.org/10.1186/s12978-025-02225-5"
             },
             {
-              title: "The power of peers: an effectiveness evaluation of a cluster-controlled trial of group antenatal care.",
+              title: "The power of peers: an effectiveness evaluation of a cluster-controlled trial of group antenatal care in rural Nepal.",
               link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6805428/"
             },
             {
-              title: "Comparing two data collection methods to track vital events in maternal and child health via CHWs.",
+              title: "Comparing two data collection methods to track vital events in maternal and child health via community health workers in rural Nepal.",
               link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9327361/"
             },
             {
-              title: "Addressing challenges for psychotherapy supervision in global mental health through experiential learnings.",
+              title: "Addressing challenges for psychotherapy supervision in global mental health through experiential learnings from rural Nepal.",
               link: "https://doi.org/10.1186/s12982-025-00645-z"
             },
             {
-              title: "Beyond Maternal and Child Health: Refining CHW Models for Chronic and Life Course Approaches to Care.",
-              link: "https://pubmed.ncbi.nlm.nih.gov/?term=Possible+Health+Nepal+CHW"
+              title: "Beyond Maternal and Child Health: Refining CHW Models for Chronic and Life course Approaches to Care. Current Opinion in Epidemiology and Public Health (Forthcoming)",
+              link: "#"
             },
             {
-              title: "Strengthening Community Health System Through Longitudinal Care.",
+              title: "Strengthening Community Health Systems Through Longitudinal Care",
               link: "/solutions/scale#longitudinal-care"
             }
           ]
@@ -331,10 +407,11 @@ export default function TestPage() {
     },
     {
       subSectionId: "designed-to-test",
-      subSectionTitle: "2.2 Designed to test",
-      tabLabel: "Designed to test",
-      subSectionSubtitle: "Actively undergoing co-design, adaptation, and multi-site pilot evaluation across primary healthcare facilities.",
-      badge: "Active Testing",
+      subSectionTitle: "2.2 DESIGNED TO TEST",
+      tabLabel: "DESIGNED TO TEST",
+      subSectionSubtitle:
+        "Co-designed interventions currently undergoing feasibility, acceptability, and early clinical effectiveness evaluations.",
+      badge: "Early Evaluation",
       projects: [
         {
           id: "include",
@@ -346,16 +423,16 @@ export default function TestPage() {
                 Problem:
               </strong>
               <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
-                People living with HIV often face stigma and discrimination, and the burden is greater for those who also face discrimination because of their gender, race, or mental health. Due to the fear of this stigma, and of others finding out their HIV status, about one-third of people living with HIV stop taking their medication (NAP+N, 2022).
+                People living with HIV often face stigma and discrimination, and the burden is greater for those who also face discrimination because of their gender, race, or mental health. Due to the fear of this stigma, and of others finding out their HIV status, about one-third of people living with HIV stop taking their medication. But most health care workers say they don’t have negative attitudes or stigmatizing behaviors.
               </p>
             </div>,
 
             <div key="solution" className="space-y-1.5 pt-2">
               <strong className="font-semibold text-zinc-950 block text-[17px]">
-                Proposed Solution:
+                Our Solution:
               </strong>
               <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
-                INCLUDE is a digital tool co-designed with the government and communities, including people with HIV, to reduce stigma in HIV clinics and improve care for people living with HIV and address discrimination tied to gender, race, and mental health.
+                INCLUDE is a digital tool co-designed with the government and communities, including people living with HIV. At each visit to an HIV clinic, patients rate their experience of stigma in care and how much it was linked to their HIV status, mental health, sexual orientation or ethnicity. INCLUDE compares these scores with earlier visits. All of this information feeds into a dashboard that provides clinicians with a clear picture of how intersectional stigma affects care, along with targeted actionable stigma reduction strategies using motivational interviewing techniques. Each month, the clinic team meets to review the results and agree on changes, such as staff training and peer support groups.
               </p>
             </div>,
 
@@ -364,57 +441,67 @@ export default function TestPage() {
                 Impact:
               </strong>
               <p className="text-zinc-700 font-light text-[16px]">
-                We are conducting a 9-month single-arm trial of INCLUDE at four HIV treatment centers, in collaboration with the government. We expect to see:
+                We are testing INCLUDE at four HIV clinics, together with the government. We expect to see:
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-zinc-700 font-light text-[16px] leading-relaxed">
-                <li>Acceptance of INCLUDE and feasibility to integrate it into routine HIV care</li>
-                <li>Less stigma experiences</li>
-                <li>Improved depression symptoms</li>
-                <li>Fewer missed appointments and medication refills</li>
-                <li>Better treatment adherence and viral load suppression</li>
+                <li>Stigma checks and responses become part of routine HIV care</li>
+                <li>People living with HIV reporting less stress, anxiety and depression</li>
+                <li>More people taking their HIV medicine regularly and keeping the viral load under control</li>
+                <li>Respectful and inclusive HIV care guidelines led by health care workers.</li>
               </ul>
             </div>,
 
-            <div key="share" className="pt-3">
+            <div key="whats-next" className="space-y-1.5 pt-2">
+              <strong className="font-semibold text-zinc-950 block text-[17px]">
+                What’s Next:
+              </strong>
+              <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
+                If this works, we will help the Nepal government to test it for scale-up and integrate into routine HIV care. We also plan to feed these stigma-related data into the government’s DHIS.
+              </p>
+            </div>,
+
+            <div key="actions" className="pt-3 flex items-center gap-3 flex-wrap">
+              <DonateActionLink label="Fund this to adapt" />
               <ShareButton title="INCLUDE — Addressing intersectional stigma and improving HIV care" />
             </div>
           ],
           image: "/solutions_test/include_latest.jpg",
           publications: [
             {
-              title: "Community health workers' barriers and facilitators to use a novel mHealth tool for motivational interviewing.",
+              title:
+                "Community health workers' barriers and facilitators to use a novel mHealth tool for motivational interviewing to improve adherence to care among youth living with HIV in rural Nepal.",
               link: "https://pubmed.ncbi.nlm.nih.gov/38990929/"
             },
             {
-              title: "Improving the quality of global mental health services with digital tools.",
+              title: "Improving the quality of global mental health services with digital tools: Best practices and lessons learned from rural Nepal. Journal of Technology in Behavioral Science.",
               link: "https://doi.org/10.1007/s41347-024-00389-8"
             },
             {
-              title: "COMMIT — Improving treatment compliance using mHealth app.",
-              link: "/solutions/test#commit"
+              title: "COMMIT — Improving treatment compliance using mHealth app",
+              link: "#commit"
             }
           ]
         },
         {
-          id: "psupp",
+          id: "p-supp",
           title: "P-SuPP",
-          subtitle: "Reimagining suicide care for scale in primary health care",
+          subtitle: "Strengthening suicide screening and management in primary health care",
           description: [
             <div key="problem" className="space-y-1.5">
               <strong className="font-semibold text-zinc-950 block text-[17px]">
                 Problem:
               </strong>
               <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
-                Southeast Asia has the highest suicide mortality rate globally, at 17.7 deaths per 100,000 population (WHO, 2019). In Nepal, suicide ideation is highly prevalent, yet help-seeking remains extremely low, highlighting an urgent need to strengthen access to effective suicide care within primary healthcare.
+                Suicide causes more than one in every 100 deaths worldwide. In Nepal, 6.5% of adults currently have thoughts of suicide, yet only four in ten adults with a mental health condition have talked to anyone about their symptoms. Primary health care facilities are often the first place people go for care, but health workers there rarely ask patients about suicidal thoughts, help them plan how to stay safe, or follow up after their visit. Many health workers lack training or feel unsure about raising a topic that carries strong stigma.
               </p>
             </div>,
 
             <div key="solution" className="space-y-1.5 pt-2">
               <strong className="font-semibold text-zinc-950 block text-[17px]">
-                Proposed Solution:
+                Our Solution:
               </strong>
               <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
-                A culturally adapted and contextualized suicide management intervention based on the WHO mhGAP suicide module in primary care settings. Together with people with lived experience and local stakeholders, we co-designed a culturally grounded suicide management package that integrates locally appropriate risk assessment and safety-planning strategies.
+                Together with people with lived experience, local stakeholders, and experts, we co-designed P-SuPP. It builds on the WHO mhGAP suicide module and adapts it to Nepal&apos;s culture and primary health care system. P-SuPP trains health workers to ask patients about suicidal thoughts with confidence, help those at risk plan how to stay safe, and stay in contact with them after their visit.
               </p>
             </div>,
 
@@ -423,21 +510,38 @@ export default function TestPage() {
                 Impact:
               </strong>
               <p className="text-zinc-700 font-light text-[16px]">
-                This ongoing implementation effectiveness randomized controlled trial aims to:
+                We are currently testing P-SuPP in primary health care. It aims to:
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-zinc-700 font-light text-[16px] leading-relaxed">
-                <li>Support wider integration of suicide care into primary health care</li>
-                <li>Lower suicidal behaviors and attempts</li>
-                <li>Reduced depression symptoms severity</li>
-                <li>Increased patient healthcare follow-up</li>
+                <li>Help health workers identify people at risk of suicide early</li>
+                <li>Ensure people at risk receive a safety plan and the care they need</li>
+                <li>Keep patients in contact with health services after their visit</li>
+                <li>Reduce suicidal behaviors, including attempts</li>
+                <li>Make suicide care a routine part of primary health care</li>
               </ul>
             </div>,
 
-            <div key="share" className="pt-3">
-              <ShareButton title="P-SuPP — Reimagining suicide care for scale in primary health care" />
+            <div key="whats-next" className="space-y-1.5 pt-2">
+              <strong className="font-semibold text-zinc-950 block text-[17px]">
+                What’s Next:
+              </strong>
+              <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
+                The Government of Nepal has introduced a new national guideline (2026) on suicide risk assessment and management. Learning from P-SuPP will help strengthen how the guideline is put into practice, and we plan to work with the government to scale it for wider reach.
+              </p>
+            </div>,
+
+            <div key="actions" className="pt-3 flex items-center gap-3 flex-wrap">
+              <DonateActionLink label="Support this idea" />
+              <ShareButton title="P-SuPP — Strengthening suicide screening and management in primary health care" />
             </div>
           ],
-          image: "/solutions_test/psupp.JPG"
+          image: "/solutions_test/psupp.jpg",
+          publications: [
+            {
+              title: "National Guideline on Suicide Risk Assessment and Management 2083",
+              link: "#"
+            }
+          ]
         },
         {
           id: "become-d",
@@ -449,16 +553,16 @@ export default function TestPage() {
                 Problem:
               </strong>
               <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
-                Older adults with dementia and their family caregivers in rural communities face high stress, daily functioning challenges, and a lack of home-based behavioral care support.
+                The world&apos;s population, including Nepal&apos;s, is aging quickly, and the number of people over 60 is expected to double by 2050. Many older adults with dementia also live with depression, anxiety, high blood pressure, or diabetes, which makes their care more complex. Yet there are few locally adapted services to support them, and community programs for mental health and chronic diseases often leave out people with dementia. Families provide most of the care, usually with little guidance or support.
               </p>
             </div>,
 
             <div key="solution" className="space-y-1.5 pt-2">
               <strong className="font-semibold text-zinc-950 block text-[17px]">
-                Proposed Solution:
+                Our Solution:
               </strong>
               <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
-                A home-based behavioral care program developed to support older adults and their caregivers. It was co-created with an expert panel of advisors, comprising clinicians, caregivers, community stakeholders, and persons with lived experience. The program helps families manage dementia-related challenges and stress while improving quality of life and daily functioning.
+                We adapted BECOME, our community-based program for mental health and chronic diseases, to support people with dementia and their caregivers together. We did this with a 12-member advisory board of clinicians, caregivers, community stakeholders, and people with lived experience. Over nine weekly sessions, trained community health workers help people with dementia manage anxiety and depression, and build healthy habits to control blood pressure and diabetes. Caregivers join every session and learn skills to support their loved ones at home.
               </p>
             </div>,
 
@@ -467,18 +571,42 @@ export default function TestPage() {
                 Impact:
               </strong>
               <p className="text-zinc-700 font-light text-[16px]">
-                Early pilot implementation demonstrated acceptability and feasibility, with promising potential for further testing and scale-up.
+                A culturally and contextually adapted BECOME-D, pilot-tested with people living with dementia and their caregivers, showed:
+              </p>
+              <ul className="list-disc pl-5 space-y-1.5 text-zinc-700 font-light text-[16px] leading-relaxed">
+                <li>
+                  <strong>High retention and adherence rate:</strong> all participants completed the intervention (100% completion) and took their medications as prescribed (100% adherence).
+                </li>
+                <li>
+                  <strong>Better mental health and quality of life:</strong> improvement in depression and anxiety symptoms (HSCL-25 depression 2.02 → 1.90; anxiety 2.18 → 1.90) and quality of life (3.2 → 3.5) pre- versus post-intervention.
+                </li>
+                <li>
+                  <strong>Better physical health:</strong> mean systolic blood pressure fell from 149.6 to 140.0 mmHg, and the share of participants who were physically active rose from 17% to 67% over two months.
+                </li>
+                <li>
+                  <strong>Gains for caregivers too:</strong> improvement in caregivers’ anxiety and depression symptoms (1.38 → 1.26 and 1.31 → 1.27), with physical and psychological health improving and overall quality of life holding steady at two-month follow-up.
+                </li>
+              </ul>
+            </div>,
+
+            <div key="whats-next" className="space-y-1.5 pt-2">
+              <strong className="font-semibold text-zinc-950 block text-[17px]">
+                What’s Next:
+              </strong>
+              <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
+                We will test BECOME-D with a larger number of families. We will measure how well it works and how much it costs to deliver sessions in dyad to prepare for scale up.
               </p>
             </div>,
 
-            <div key="share" className="pt-3">
+            <div key="actions" className="pt-3 flex items-center gap-3 flex-wrap">
+              <DonateActionLink label="Fund this to adapt" />
               <ShareButton title="BECOME-D — Dementia support intervention for older adults and their caregivers at home" />
             </div>
           ],
           image: "/solutions_test/becomeD.png",
           publications: [
             {
-              title: "A type II hybrid implementation-effectiveness study of the BECOME intervention.",
+              title: "BECOME intervention: study protocol for a stepped wedge cluster randomized controlled trial.",
               link: "https://pubmed.ncbi.nlm.nih.gov/41580851/"
             },
             {
@@ -490,11 +618,11 @@ export default function TestPage() {
               link: "https://pubmed.ncbi.nlm.nih.gov/37858578/"
             },
             {
-              title: "BECOME — Bringing integrated mental health and NCD care closer to home.",
-              link: "/solutions/test#become"
+              title: "BECOME — A home-based behavioral health intervention for NCD and MH conditions",
+              link: "#become"
             },
             {
-              title: "Strengthening Community Health Systems Through Longitudinal Care.",
+              title: "CHW-led longitudinal care",
               link: "/solutions/scale#longitudinal-care"
             }
           ]
@@ -502,14 +630,14 @@ export default function TestPage() {
         {
           id: "chissa",
           title: "Chissa",
-          subtitle: "Advancing suicide prevention through personalized digital support",
+          subtitle: "A mobile tool to support gay and bisexual men at risk of suicide",
           description: [
             <div key="problem" className="space-y-1.5">
               <strong className="font-semibold text-zinc-950 block text-[17px]">
                 Problem:
               </strong>
               <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
-                Suicide is a major global health problem, causing more than 700,000 deaths each year. Gay, bisexual and other men who have sex with men (GBMSM) are two to five times more likely to have attempted suicide than other men. Yet mental health services rarely reach them.
+                Suicide causes more than 700,000 deaths worldwide each year. Gay, bisexual, and other men who have sex with men (GBMSM) are among those at highest risk. Yet mental health services rarely reach them.
               </p>
             </div>,
 
@@ -518,7 +646,7 @@ export default function TestPage() {
                 Proposed Solution:
               </strong>
               <p className="text-zinc-700 leading-relaxed font-light text-[16px]">
-                Chissa is a digital tool designed to recognize changes in a person’s suicide risk and offer personalized support at the moment it is needed. Its name comes from an everyday expression of love and admiration used in Nepali GBMSM communities, reflecting a caring, community-centered approach to suicide prevention.
+                Chissa is a mobile tool that notices when a person&apos;s risk of suicide rises and offers support at that moment. We are building it with GBMSM communities, based on their own preferences for mobile support. The name comes from a word of love and admiration used among GBMSM communities in Nepal, reflecting a caring, community-centered approach to suicide prevention.
               </p>
             </div>,
 
@@ -527,23 +655,24 @@ export default function TestPage() {
                 Impact:
               </strong>
               <p className="text-zinc-700 font-light text-[16px]">
-                We are co-creating and testing Chissa with GBMSM communities and local health partners, and expect to see:
+                Together with GBMSM communities and local health partners, we are testing which types of support work best and when. We expect to see:
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-zinc-700 font-light text-[16px] leading-relaxed">
-                <li>Acceptance of Chissa among GBMSM population</li>
-                <li>Lower suicidal ideation and attempts</li>
-                <li>Higher uptake of suicide support services</li>
+                <li>Support that fits the needs and culture of GBMSM in Nepal</li>
+                <li>Fewer suicidal thoughts and attempts</li>
+                <li>More people using suicide support services</li>
               </ul>
             </div>,
 
-            <div key="share" className="pt-3">
-              <ShareButton title="Chissa — Advancing suicide prevention through personalized digital support" />
+            <div key="actions" className="pt-3 flex items-center gap-3 flex-wrap">
+              <DonateActionLink label="Fund this to adapt" />
+              <ShareButton title="Chissa — A mobile tool to support gay and bisexual men at risk of suicide" />
             </div>
           ],
-          image: "/solutions_test/chissa.JPG",
+          image: "/solutions_test/Chissa.jpg",
           publications: [
             {
-              title: "Preferences for mHealth intervention to address mental health challenges among men who have sex with men.",
+              title: "Preferences for mHealth Intervention to Address Mental Health Challenges Among Men Who Have Sex With Men in Nepal: Qualitative Study.",
               link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11015371/"
             },
             {
@@ -551,7 +680,7 @@ export default function TestPage() {
               link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10664887/"
             },
             {
-              title: "Prevalence of chemsex and associated factors among gay, bisexual, and other men who have sex with men.",
+              title: "Prevalence of chemsex and associated factors among gay, bisexual, and other men who have sex with men in Nepal: findings from an online national survey.",
               link: "https://doi.org/10.1038/s41598-025-92449-z"
             }
           ]
