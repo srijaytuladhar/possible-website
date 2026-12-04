@@ -332,13 +332,9 @@ function TeamPageContent() {
       key: "nepal-board",
       label: "SAMBHAV (POSSIBLE) BOARD – NEPAL",
       title: "SAMBHAV (POSSIBLE) BOARD – NEPAL",
-<<<<<<< HEAD
       bannerImage: "/board.jpg",
       bannerAlt: "Sambhav (Possible) Board – Nepal",
-      colorHex: "#00BBE2",
-=======
       colorHex: "#1C8FA0",
->>>>>>> 7354dbad9000015af65ebc0ca1d0f049faa44a0a
       bgClass: "bg-secondary-blue",
       activeColor: "blue" as const,
       list: dynamicTeam.nepalBoard,
@@ -347,13 +343,9 @@ function TeamPageContent() {
       key: "us-board",
       label: "POSSIBLE BOARD – US",
       title: "POSSIBLE BOARD – US",
-<<<<<<< HEAD
       bannerImage: "/Possiblehimalaya.jpg",
       bannerAlt: "Possible Board – US",
-      colorHex: "#782888",
-=======
       colorHex: "#823A8C",
->>>>>>> 7354dbad9000015af65ebc0ca1d0f049faa44a0a
       bgClass: "bg-accent-purple",
       activeColor: "purple" as const,
       list: dynamicTeam.usBoard,

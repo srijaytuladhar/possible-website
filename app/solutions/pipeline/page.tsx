@@ -1,9 +1,5 @@
 "use client";
 
-<<<<<<< HEAD
-import React from "react";
-import SolutionStageTemplate from "@/components/SolutionStageTemplate";
-=======
 import React, { useState } from "react";
 import Link from "next/link";
 import SolutionStageTemplate from "@/components/SolutionStageTemplate";
@@ -94,7 +90,6 @@ function DonateBanner({ title }: { title: string }) {
     </div>
   );
 }
->>>>>>> 7354dbad9000015af65ebc0ca1d0f049faa44a0a
 
 export default function PipelinePage() {
   const introText = (
@@ -110,12 +105,9 @@ export default function PipelinePage() {
     </div>
   );
 
-<<<<<<< HEAD
-=======
   // Projects come from the API (solutions_projects, stage_id = 'pipeline') so they are
   // managed in the admin portal. Seed: scripts/seed_pipeline_projects.js
 
->>>>>>> 7354dbad9000015af65ebc0ca1d0f049faa44a0a
   return (
     <SolutionStageTemplate
       stageId="pipeline"
@@ -124,10 +116,6 @@ export default function PipelinePage() {
       colorClass="text-amber-600"
       badgeBgClass="bg-amber-100 text-amber-800"
       borderClass="border-amber-500/20"
-<<<<<<< HEAD
-      projects={[]}
-=======
->>>>>>> 7354dbad9000015af65ebc0ca1d0f049faa44a0a
       introText={introText}
       defaultImage={null}
       emptyMessage="New pipeline solutions will be listed here soon."

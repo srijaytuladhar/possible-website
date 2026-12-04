@@ -18,7 +18,7 @@ const DEFAULT_CATEGORIES = [
   {
     title: "Government and Multilateral",
     partners: [
-      "Ministry of Health and Food Safety (MoHFS), GoN",
+      "Ministry of Health and Food Safety (MoHFS), Government of Nepal (GoN)",
       "Department of Health Services, MoHFS, GoN",
       "Nursing and Social Security Division, DoHS, MoHFS, GoN",
       "Epidemiology and Disease Control Division, DoHS, MoHFS, GoN",
@@ -77,72 +77,6 @@ const DEFAULT_CATEGORIES = [
 ];
 
 export default function CollaboratorsPage() {
-<<<<<<< HEAD
-  const categories = useMemo(
-    () => [
-      {
-        title: "Government and Multilateral",
-        partners: [
-          "Ministry of Health and Food Safety (MoHFS), Government of Nepal (GoN)",
-          "Department of Health Services, MoHFS, GoN",
-          "Nursing and Social Security Division, DoHS, MoHFS, GoN",
-          "Epidemiology and Disease Control Division, DoHS, MoHFS, GoN",
-          "National Centre for AIDS & STD Control, MoHFS, GoN",
-          "Nepal Health Research Council, GoN",
-          "World Health Organization (WHO)",
-          "Chandragiri Municipality, Chandragiri",
-          "Bardibas Municipality, Mahottari",
-          "Bhimeshwor Municipality, Dolakha",
-          "Tamakoshi Rural Municipality, Dolakha",
-          "Baiteshwor Rural Municipality, Dolakha",
-          "Kalinchowk Rural Municipality, Dolakha",
-        ],
-      },
-      {
-        title: "Academic",
-        partners: [
-          "Dhulikhel Hospital, Kathmandu University Hospital",
-          "Kathmandu University School of Medical Sciences",
-          "University of California San Francisco, USA",
-          "University of California Los Angeles, USA",
-          "University of Connecticut, USA",
-          "Yale University, USA",
-          "Wheaton College, USA",
-          "Arnhold Institute for Global Health at Icahn School of Medicine at Mt. Sinai, USA",
-          "Community Health Impact Coalition",
-          "NAAMI- Nepal Applied Mathematics and Informatics Institute for research",
-          "SunyaEk",
-          "Fusemachines",
-          "Sexual Violence Research Initiative (SVRI)",
-        ],
-      },
-      {
-        title: "Community and Civil Society",
-        partners: [
-          "Women's Rehabilitation Centre (WOREC)",
-          "Nepal Disabled Women Association",
-          "Transcultural Psychosocial Organization Nepal (TPO Nepal)",
-          "Blue Diamond Society",
-          "Dalit Lives Matter",
-          "GHAR",
-          "Nyaya Health Nepal",
-          "AutismCare Nepal Society",
-          "Hope Child Development Center",
-        ],
-      },
-      {
-        title: "Institutional and Funding Partners",
-        partners: [
-          "Possible US",
-          "Weiss Asset Management, USA",
-          "Deerfield Foundation, USA",
-          "National Institutes of Health, USA",
-        ],
-      },
-    ],
-    []
-  );
-=======
   const [collaborators, setCollaborators] = useState<CollaboratorItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -208,7 +142,6 @@ export default function CollaboratorsPage() {
       })),
     }));
   }, [collaborators]);
->>>>>>> 7354dbad9000015af65ebc0ca1d0f049faa44a0a
 
   return (
     <div className="mx-auto max-w-4xl w-full px-6 sm:px-8 py-12 md:py-16 flex flex-col bg-white">
