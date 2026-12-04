@@ -34,6 +34,12 @@ function toListParams(filters: object): HttpParams {
 }
 
 
+/** The API takes `sections` and `publications`, and returns them with a _json suffix */
+type SolutionPayload = Partial<SolutionProject> & {
+  sections?: SolutionProject['sections_json'];
+  publications?: SolutionProject['publications_json'];
+};
+
 @Injectable({
   providedIn: 'root'
 })
@@ -143,11 +149,11 @@ export class ApiService {
     return this.http.get<{ success: boolean; solutions: SolutionProject[] }>(`${this.baseUrl}/solutions`, { params });
   }
 
-  createSolution(sol: Partial<SolutionProject>): Observable<{ success: boolean; solution: SolutionProject }> {
+  createSolution(sol: SolutionPayload): Observable<{ success: boolean; solution: SolutionProject }> {
     return this.http.post<{ success: boolean; solution: SolutionProject }>(`${this.baseUrl}/solutions`, sol);
   }
 
-  updateSolution(id: number, sol: Partial<SolutionProject>): Observable<{ success: boolean; solution: SolutionProject }> {
+  updateSolution(id: number, sol: SolutionPayload): Observable<{ success: boolean; solution: SolutionProject }> {
     return this.http.put<{ success: boolean; solution: SolutionProject }>(`${this.baseUrl}/solutions/${id}`, sol);
   }
 

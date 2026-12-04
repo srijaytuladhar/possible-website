@@ -10,6 +10,7 @@
     "admin:dev": "npm --prefix admin-portal start",
     "admin:build": "npm --prefix admin-portal run build",
     "db:seed": "node scripts/init_and_seed_db.js",
+    "db:import:solutions": "node scripts/import_solutions_content.js",
     "db:seed:pipeline": "node scripts/seed_pipeline_projects.js"
   },
   "dependencies": {

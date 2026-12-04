@@ -2,7 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
-import { SolutionProject } from '../../core/models';
+import { SolutionProject, SolutionSection, SolutionPublication } from '../../core/models';
 
 @Component({
   selector: 'app-solutions-list',
@@ -79,7 +79,7 @@ import { SolutionProject } from '../../core/models';
           <div class="project-body">
             <h3 class="project-title">{{ p.title }}</h3>
             <p *ngIf="p.subtitle" class="project-subtitle">{{ p.subtitle }}</p>
-            <p class="project-desc">{{ p.description }}</p>
+            <p class="project-desc">{{ p.description || p.sections_json?.[0]?.body }}</p>
           </div>
 
           <div class="project-footer">
@@ -179,16 +179,67 @@ import { SolutionProject } from '../../core/models';
                 />
               </div>
 
-              <div class="form-group">
-                <label class="form-label">Project Overview & Methodology *</label>
+              <p class="form-hint">
+                Each section appears on the website under its heading. Leave a section empty to hide it.
+                Start a line with "- " for a bullet or "1. " for a numbered list, wrap words in **two asterisks**
+                to make them bold, and leave a blank line between paragraphs.
+              </p>
+
+              <div class="section-box" *ngFor="let section of sections; let i = index">
+                <div class="row">
+                  <input
+                    type="text"
+                    class="form-input heading-input"
+                    [name]="'section_heading_' + i"
+                    [(ngModel)]="section.heading"
+                    placeholder="Section heading"
+                  />
+                  <button type="button" class="btn btn-sm btn-secondary" (click)="sections.splice(i, 1)">Remove</button>
+                </div>
                 <textarea
                   class="form-textarea"
-                  rows="5"
-                  name="description"
-                  [(ngModel)]="formData.description"
-                  required
-                  placeholder="Explain the healthcare problem, proposed intervention, and clinical impact..."
+                  rows="4"
+                  [name]="'section_body_' + i"
+                  [(ngModel)]="section.body"
+                  [attr.aria-label]="section.heading"
                 ></textarea>
+              </div>
+              <button type="button" class="btn btn-sm btn-secondary add-btn" (click)="sections.push({ heading: '', body: '' })">
+                + Add section
+              </button>
+
+              <div class="form-group" *ngIf="formData.description">
+                <label class="form-label">Short overview (shown only while all sections above are empty)</label>
+                <textarea class="form-textarea" rows="4" name="description" [(ngModel)]="formData.description"></textarea>
+              </div>
+
+              <!-- Pipeline projects use a fixed donate banner instead of these buttons -->
+              <div class="grid-2" *ngIf="formData.stage_id !== 'pipeline'">
+                <div class="form-group">
+                  <label class="form-label">Button text</label>
+                  <input type="text" class="form-input" name="link_text" [(ngModel)]="formData.link_text" placeholder="e.g. Fund this to adapt" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Button link</label>
+                  <input type="text" class="form-input" name="link_url" [(ngModel)]="formData.link_url" placeholder="/donate" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Learn More links</label>
+                <div class="row" *ngFor="let pub of publications; let i = index">
+                  <input type="text" class="form-input" [name]="'pub_title_' + i" [(ngModel)]="pub.title" placeholder="Publication title" />
+                  <input type="text" class="form-input" [name]="'pub_link_' + i" [(ngModel)]="pub.link" placeholder="https://..." />
+                  <button type="button" class="btn btn-sm btn-secondary" (click)="publications.splice(i, 1)">Remove</button>
+                </div>
+                <button type="button" class="btn btn-sm btn-secondary add-btn" (click)="publications.push({ title: '', link: '' })">
+                  + Add link
+                </button>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Display order (lower numbers appear first)</label>
+                <input type="number" class="form-input" name="sort_order" [(ngModel)]="formData.sort_order" placeholder="Added last if left empty" />
               </div>
 
               <div class="form-group">
@@ -355,6 +406,12 @@ import { SolutionProject } from '../../core/models';
 
     .sm-modal { max-width: 440px; }
 
+    .form-hint { font-size: 0.75rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 0.75rem; }
+    .section-box { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.875rem; }
+    .row { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.25rem; }
+    .heading-input { font-weight: 700; }
+    .add-btn { align-self: flex-start; margin-bottom: 1rem; }
+
     .spinner { width: 1rem; height: 1rem; border: 2px solid rgba(255, 255, 255, 0.4); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
     @keyframes spin { to { transform: rotate(360deg); } }
   `]
@@ -402,6 +459,11 @@ export class SolutionsListComponent implements OnInit {
   };
 
   itemToDelete: SolutionProject | null = null;
+
+  /** The four subsections every project starts with */
+  private readonly defaultHeadings = ['Problem', 'Our Solution', 'Impact', 'What’s Next'];
+  sections: SolutionSection[] = [];
+  publications: SolutionPublication[] = [];
 
   constructor(private apiService: ApiService, private cdr: ChangeDetectorRef) {}
 
@@ -604,14 +666,23 @@ export class SolutionsListComponent implements OnInit {
       badge: 'National Pilot',
       description: '',
       image_url: '/baby.jpg',
-      sub_section_id: ''
+      sub_section_id: '',
+      link_text: '',
+      link_url: '/donate'
     };
+    this.sections = this.defaultHeadings.map(heading => ({ heading, body: '' }));
+    this.publications = [];
     this.isModalOpen = true;
   }
 
   openEditModal(p: SolutionProject) {
     this.editingId = p.id;
     this.formData = { ...p, sub_section_id: p.sub_section_id || '' };
+    // Copies, so that Cancel leaves the loaded project untouched
+    this.sections = p.sections_json?.length
+      ? p.sections_json.map(section => ({ ...section }))
+      : this.defaultHeadings.map(heading => ({ heading, body: '' }));
+    this.publications = (p.publications_json || []).map(pub => ({ ...pub }));
     this.isModalOpen = true;
   }
 
@@ -625,8 +696,13 @@ export class SolutionsListComponent implements OnInit {
   }
 
   saveSolution() {
-    if (!this.formData.title || !this.formData.stage_id || !this.formData.description) {
-      this.showToast('Title, stage, and description are required', 'error');
+    const sections = this.sections.filter(section => section.body.trim());
+    if (!this.formData.title || !this.formData.stage_id || (!sections.length && !this.formData.description)) {
+      this.showToast('Title, stage, and at least one section are required', 'error');
+      return;
+    }
+    if (this.publications.some(pub => !pub.title.trim() !== !pub.link.trim())) {
+      this.showToast('Each Learn More entry needs both a title and a link', 'error');
       return;
     }
 
@@ -638,9 +714,14 @@ export class SolutionsListComponent implements OnInit {
     this.formData.sub_section_title = tab?.label ?? '';
 
     this.saving = true;
+    const payload = {
+      ...this.formData,
+      sections,
+      publications: this.publications.filter(pub => pub.title.trim())
+    };
 
     if (this.editingId) {
-      this.apiService.updateSolution(this.editingId, this.formData).subscribe({
+      this.apiService.updateSolution(this.editingId, payload).subscribe({
         next: (res) => {
           this.saving = false;
           if (res.success) {
@@ -655,7 +736,7 @@ export class SolutionsListComponent implements OnInit {
         }
       });
     } else {
-      this.apiService.createSolution(this.formData).subscribe({
+      this.apiService.createSolution(payload).subscribe({
         next: (res) => {
           this.saving = false;
           if (res.success) {

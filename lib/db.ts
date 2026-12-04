@@ -13,7 +13,8 @@ if (connectionString.includes('db.ovurdxjnnyliefzsecem.supabase.co')) {
 
 const pool = new Pool({
   connectionString: finalConnectionString,
-  ssl: { rejectUnauthorized: false },
+  // A local Postgres (development) normally has no SSL
+  ssl: /@(localhost|127\.0\.0\.1)[:/]/.test(finalConnectionString) ? false : { rejectUnauthorized: false },
   max: 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000,

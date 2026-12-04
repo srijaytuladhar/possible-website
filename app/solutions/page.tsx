@@ -12,6 +12,7 @@ import {
   FileText,
   Mail
 } from "lucide-react";
+import PostedProjects from "@/components/PostedProjects";
 
 export default function SolutionsPage() {
   const [activePhase, setActivePhase] = useState<string>("all");
@@ -208,6 +209,7 @@ export default function SolutionsPage() {
                 </div>
               </div>
             </div>
+            <PostedProjects stage="scale" />
           </section>
         )}
 
@@ -426,6 +428,7 @@ export default function SolutionsPage() {
                     </div>
                   </div>
                 </div>
+                <PostedProjects stage="test" tab="tested" />
               </div>
             )}
 
@@ -552,6 +555,7 @@ export default function SolutionsPage() {
                     </div>
                   </div>
                 </div>
+                <PostedProjects stage="test" tab="designed" />
               </div>
             )}
           </section>
@@ -635,6 +639,7 @@ export default function SolutionsPage() {
                   </p>
                 </div>
               </div>
+              <PostedProjects stage="innovate" />
             </div>
           </section>
         )}
@@ -715,6 +720,7 @@ export default function SolutionsPage() {
                   </p>
                 </div>
               </div>
+              <PostedProjects stage="pipeline" />
             </div>
           </section>
         )}

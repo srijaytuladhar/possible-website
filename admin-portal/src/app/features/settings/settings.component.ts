@@ -266,6 +266,33 @@ import { SiteSettings, AdminUser } from '../../core/models';
               <label class="form-label">Facebook Profile URL</label>
               <input type="text" class="form-input" [(ngModel)]="socialLinks.facebook" />
             </div>
+
+            <div class="form-group">
+              <label class="form-label">YouTube Channel URL</label>
+              <input type="text" class="form-input" [(ngModel)]="socialLinks.youtube" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Wikipedia Page URL</label>
+              <input type="text" class="form-input" [(ngModel)]="socialLinks.wikipedia" />
+            </div>
+          </div>
+
+          <div class="card-head">
+            <h3>Other Links</h3>
+            <p>Add any other account or website. Leave a URL above empty to hide that icon.</p>
+          </div>
+
+          <div class="link-row" *ngFor="let link of socialLinks.custom; let i = index">
+            <input type="text" class="form-input" [(ngModel)]="link.label" placeholder="Name (e.g. Instagram)" aria-label="Link name" />
+            <input type="url" class="form-input" [(ngModel)]="link.url" placeholder="https://..." aria-label="Link URL" />
+            <button type="button" class="btn btn-secondary" (click)="socialLinks.custom.splice(i, 1)">Remove</button>
+          </div>
+
+          <div>
+            <button type="button" class="btn btn-secondary" (click)="socialLinks.custom.push({ label: '', url: '' })">
+              + Add link
+            </button>
           </div>
 
           <div class="card-actions">
@@ -333,6 +360,8 @@ import { SiteSettings, AdminUser } from '../../core/models';
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+
+    .link-row { display: grid; grid-template-columns: 1fr 2fr auto; gap: 0.75rem; align-items: center; }
 
     .role-badge-box {
       background: #f8fafc;
@@ -429,10 +458,14 @@ export class SettingsComponent implements OnInit {
     email: 'donations@possiblehealth.org'
   };
 
+  /** Same defaults as the website footer (components/Footer.tsx) */
   socialLinks: any = {
-    linkedin: 'https://linkedin.com/company/possiblehealth',
-    twitter: 'https://twitter.com/possiblehealth',
-    facebook: 'https://facebook.com/possiblehealth'
+    facebook: 'https://www.facebook.com/possiblehealth',
+    linkedin: 'https://www.linkedin.com/company/possible/',
+    twitter: 'https://x.com/possiblehealth',
+    youtube: 'https://www.youtube.com/@PossibleHealthOrg',
+    wikipedia: 'https://en.wikipedia.org/wiki/Possible_Health',
+    custom: []
   };
 
   saving = false;
@@ -487,7 +520,9 @@ export class SettingsComponent implements OnInit {
         if (res.success && res.settings) {
           if (res.settings.contact_nepal_office) this.nepalOffice = res.settings.contact_nepal_office;
           if (res.settings.contact_us_office) this.usOffice = res.settings.contact_us_office;
-          if (res.settings.social_links) this.socialLinks = res.settings.social_links;
+          // Rows saved before YouTube existed hold placeholder URLs the website never used
+          const social: any = res.settings.social_links;
+          if (social && 'youtube' in social) this.socialLinks = { ...social, custom: social.custom || [] };
           this.cdr.markForCheck();
         }
       },
@@ -604,6 +639,15 @@ export class SettingsComponent implements OnInit {
   }
 
   saveSocialLinks() {
+    const custom = this.socialLinks.custom
+      .map((link: any) => ({ label: link.label.trim(), url: link.url.trim() }))
+      .filter((link: any) => link.label || link.url);
+    if (custom.some((link: any) => !link.label || !/^https?:\/\//i.test(link.url))) {
+      this.showToast('Each other link needs a name and a URL starting with https://', 'error');
+      return;
+    }
+    this.socialLinks.custom = custom;
+
     this.saving = true;
     this.apiService.updateSetting('social_links', this.socialLinks).subscribe({
       next: () => {

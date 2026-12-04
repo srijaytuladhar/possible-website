@@ -111,11 +111,8 @@ export default function PipelinePage() {
   return (
     <SolutionStageTemplate
       stageId="pipeline"
-      stageNumber="4"
       stageName="PIPELINE"
       colorClass="text-amber-600"
-      badgeBgClass="bg-amber-100 text-amber-800"
-      borderClass="border-amber-500/20"
       introText={introText}
       defaultImage={null}
       emptyMessage="New pipeline solutions will be listed here soon."

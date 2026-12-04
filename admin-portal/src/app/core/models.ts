@@ -159,6 +159,16 @@ export interface Publication {
   updated_at?: string;
 }
 
+export interface SolutionSection {
+  heading: string;
+  body: string;
+}
+
+export interface SolutionPublication {
+  title: string;
+  link: string;
+}
+
 export interface SolutionProject {
   id: number;
   slug: string;
@@ -172,7 +182,8 @@ export interface SolutionProject {
   image_url?: string;
   link_text?: string;
   link_url?: string;
-  publications_json?: any[];
+  publications_json?: SolutionPublication[];
+  sections_json?: SolutionSection[];
   sort_order?: number;
   is_active?: boolean;
   created_at?: string;
@@ -250,5 +261,8 @@ export interface SiteSettings {
     twitter: string;
     linkedin: string;
     facebook: string;
+    youtube?: string;
+    wikipedia?: string;
+    custom?: { label: string; url: string }[];
   };
 }
