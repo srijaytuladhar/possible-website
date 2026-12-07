@@ -17,9 +17,9 @@ function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
 export default function TeamMemberDetailPage({
   params,
 }: {
-  params: Promise<{ id: string }> | { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const resolvedParams = params instanceof Promise ? use(params) : params;
+  const resolvedParams = use(params);
   const initialLocal = allTeamMembers.find((m) => m.id === resolvedParams.id) || null;
   const [member, setMember] = useState<TeamMember | null>(initialLocal);
   const [loading, setLoading] = useState<boolean>(!initialLocal);

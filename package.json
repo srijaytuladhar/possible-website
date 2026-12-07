@@ -4,14 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "admin:dev": "npm --prefix admin-portal start",
     "admin:build": "npm --prefix admin-portal run build",
-    "db:seed": "node scripts/init_and_seed_db.js",
-    "db:import:solutions": "node scripts/import_solutions_content.js",
-    "db:seed:pipeline": "node scripts/seed_pipeline_projects.js"
+    "db:seed": "node scripts/init_and_seed_db.js"
   },
   "dependencies": {
     "@types/bcryptjs": "^2.4.6",
