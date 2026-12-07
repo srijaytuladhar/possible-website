@@ -67,7 +67,7 @@ export default function ContactUs() {
   const emailGrid = [
     { label: "General Inquiries", email: "answers@possiblehealth.org", desc: "" },
     { label: "Donations & Support", email: "donations@possiblehealth.org", desc: "" },
-    { label: "Research and Innovation", email: "innovate@possiblehealth.org", desc: "" },
+    { label: "Innovation & Partnership", email: "innovate@possiblehealth.org", desc: "" },
   ];
 
   const closeFormModal = () => {
