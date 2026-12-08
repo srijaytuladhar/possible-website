@@ -12,15 +12,15 @@
     "sections": [
       {
         "heading": "Problem",
-        "body": "Too often, health systems reach families only when they come to health facilities seeking care, leaving gaps in continuous support that could prevent illness, identify risks early, and address health needs before they become more serious. A pregnancy may go undetected until late, a newborn may miss a critical check-up, or high blood pressure goes unmanaged until it becomes an emergency. These gaps are costly and often preventable. Non-communicable diseases now cause about 74% of deaths globally and 64% in Nepal, maternal mortality remains high, at 197 deaths per 100,000 live births globally and 142 in Nepal. Yet health systems still invest mainly in treating illness rather than preventing it."
+        "body": "Too often, health systems reach families only when they come to health facilities seeking care, leaving gaps in continuous support that could prevent illness, identify risks early, and address health needs before they become more serious. A pregnancy may go undetected until late, a newborn may miss a critical check-up, or high blood pressure goes unmanaged until it becomes an emergency. These gaps are costly and often preventable. Non-communicable diseases now cause about [74% of deaths globally](https://ncdportal.org/CountryProfile/GHE110/Global) and [64% in Nepal](https://ncdportal.org/CountryProfile/GHE110/NPL), maternal mortality remains high, at [197 deaths per 100,000 live births globally](https://data.worldbank.org/indicator/SH.STA.MMRT) and [142 in Nepal](https://data.worldbank.org/indicator/SH.STA.MMRT?locations=NP). Yet health systems still invest mainly in treating illness rather than preventing it."
       },
       {
         "heading": "Our Solution",
-        "body": "Professional community health workers (ProCHWs) close this gap by bringing continuous, integrated care into people’s homes. CHWs are local, trained, supervised, salaried, full-time, and digitally enabled. Possible, in collaboration with the government, designed the model, grounded in WHO’s guidelines for CHW programs, and tested it as a national pilot focused initially on maternal and child health services. We now provide technical support to build evidence for national scale-up expanding the care components to non-communicable diseases and mental health."
+        "body": "Professional community health workers (ProCHWs) close this gap by bringing continuous, integrated care into people’s homes. CHWs are local, trained, supervised, salaried, full-time, and digitally enabled. Possible, in collaboration with the government, designed the model, grounded in WHO’s guidelines for CHW programs, and tested it as [a national pilot focused initially on maternal and child health services](https://journals.plos.org/globalpublichealth/article?id=10.1371/journal.pgph.0001512). We now provide technical support to build evidence for national scale-up expanding the care components to non-communicable diseases and mental health."
       },
       {
         "heading": "Impact",
-        "body": "- More births in health facilities: institutional births rose by an average of 30% after the program began, after accounting for other factors.\n- Continuous care after childbirth: about 78–89% of postpartum women received at least one counseling home visit from a CHW within 60 days of giving birth.\n- More women are choosing contraception after birth: postpartum contraceptive use was 2.2 times higher in the early postpartum period and 1.7 times higher in the late postpartum period compared with before the program.\n- Reaching those most often left out, and lasting: 35% of enrolled families were dalit, janjati, or from other marginalized castes, and the program continued beyond the pilot period.\n- Affordable within public budgets: about US$3.05 per person per year for the full program."
+        "body": "- [More births in health facilities](https://journals.plos.org/globalpublichealth/article?id=10.1371/journal.pgph.0001512): institutional births rose by an average of 30% after the program began, after accounting for other factors.\n- [Continuous care after childbirth](https://journals.plos.org/globalpublichealth/article?id=10.1371/journal.pgph.0001512): about 78–89% of postpartum women received at least one counseling home visit from a CHW within 60 days of giving birth.\n- [More women are choosing contraception after birth](https://doi.org/10.1186/s12978-025-02225-5): postpartum contraceptive use was 2.2 times higher in the early postpartum period and 1.7 times higher in the late postpartum period compared with before the program.\n- [Reaching those most often left out, and lasting](https://journals.plos.org/globalpublichealth/article?id=10.1371/journal.pgph.0001512): 35% of enrolled families were dalit, janjati, or from other marginalized castes, and the program continued beyond the pilot period.\n- [Affordable within public budgets](https://pmc.ncbi.nlm.nih.gov/articles/PMC7326517/): about US$3.05 per person per year for the full program."
       },
       {
         "heading": "What’s Next",
@@ -67,15 +67,15 @@
     "sections": [
       {
         "heading": "Problem",
-        "body": "Over 1 billion people worldwide live with a mental health condition, most of them live in low- and middle-income countries (LMICs). Yet, health systems in LMICs remain under-equipped and under-resourced to address them. Access is limited both by the inequitable concentration of specialized mental health services in better-resourced urban areas and by the limited capacity of non-specialists to provide mental healthcare."
+        "body": "Over [1 billion people worldwide](https://iris.who.int/server/api/core/bitstreams/31714489-1345-4439-8b37-6cbdc52e15ca/content) live with a mental health condition, [most of them](https://iris.who.int/server/api/core/bitstreams/40e5a13a-fe50-4efa-b56d-6e8cf00d5bfa/content) live in low- and middle-income countries (LMICs). Yet, health systems in LMICs remain under-equipped and under-resourced to address them. Access is limited both by the inequitable concentration of specialized mental health services in better-resourced urban areas and by the limited capacity of non-specialists to provide mental healthcare."
       },
       {
         "heading": "Our Solution",
-        "body": "The collaborative care model (CoCM) is a well-established, team-based, task-sharing approach that addresses these gaps; it extends the reach of scarce specialists by linking primary care providers (PCPs) to specialists, while building their own capacity to deliver care. We adapted the CoCM for resource-limited setting using a human-centered co-design approach, integrated capacity building training and support for primary care providers (PCPs), and tested it in a resource limited setting, a rural primary care clinic in Nepal. We put a counselor in the primary care clinic to do long visits needed to figure out what’s wrong. The doctor then treats the counselor’s assessment like a lab test (“the counselor says depression is severe, so I need to prescribe meds”). A psychiatrist reviews patient cases each week, catching and fixing errors, being supportive rather than punitive. Community health workers visit patients, reminding them to take meds and come back for therapy."
+        "body": "The collaborative care model (CoCM) is a well-established, team-based, task-sharing approach that addresses these gaps; it extends the reach of scarce specialists by linking primary care providers (PCPs) to specialists, while building their own capacity to deliver care. We adapted the [CoCM for resource-limited setting](https://bmjopen.bmj.com/content/11/8/e048481) using a human-centered co-design approach, integrated capacity building training and support for primary care providers (PCPs), and tested it in a resource limited setting, a rural primary care clinic in Nepal. We put a counselor in the primary care clinic to do long visits needed to figure out what’s wrong. The doctor then treats the counselor’s assessment like a lab test (“the counselor says depression is severe, so I need to prescribe meds”). A psychiatrist reviews patient cases each week, catching and fixing errors, being supportive rather than punitive. Community health workers visit patients, reminding them to take meds and come back for therapy."
       },
       {
         "heading": "Impact",
-        "body": "- A tested CoCM model built for resource-limited settings\n- Care reaching more people: 862 unique patients screened for depression and 2,309 total clinic visits recorded.\n- Patients getting better: 49% of patients saw a meaningful improvement in their depression - a drop of 50% in their PHQ-9 (depression) score.\n- More capable primary care providers: health workers empowered to identify and manage depression in primary care settings, with ongoing support from specialists"
+        "body": "- [A tested CoCM model built for resource-limited settings](https://bmjopen.bmj.com/content/11/8/e048481)\n- [Care reaching more people](https://bmjopen.bmj.com/content/11/8/e048481): 862 unique patients screened for depression and 2,309 total clinic visits recorded.\n- [Patients getting better](https://bmjopen.bmj.com/content/11/8/e048481): 49% of patients saw a meaningful improvement in their depression - a drop of 50% in their PHQ-9 (depression) score.\n- [More capable primary care providers](https://bmjopen.bmj.com/content/11/8/e048481): health workers empowered to identify and manage depression in primary care settings, with ongoing support from specialists"
       },
       {
         "heading": "What’s Next",
@@ -122,15 +122,15 @@
       },
       {
         "heading": "Our Solution",
-        "body": "Talking to people in the community, we found that violence-free homes often had a supportive mother-in-law. So we carefully built a new intervention, MILAP (meaning “reunion/reconciliation” in Nepali), a culturally adapted multi-component family-based intervention engaging women experiencing IPV, their husbands and mothers-in-law. We first bring the mother-in-law in to shield the woman from family violence. Then we bring the husband and teach him communication and emotion regulation skills. MILAP consists of nine sessions focused on improving communication, managing stress and difficult emotions, and building healthier relationships."
+        "body": "[Talking to people in the community](https://www.acpjournals.org/doi/10.7326/ANNALS-25-04504), we found that violence-free homes often had a supportive mother-in-law. So we [carefully built a new intervention, MILAP](https://www.thelancet.com/journals/lanpsy/article/PIIS2215-0366(25)00400-6/fulltext) (meaning “reunion/reconciliation” in Nepali), a culturally adapted multi-component family-based intervention engaging women experiencing IPV, their husbands and mothers-in-law. We first bring the mother-in-law in to shield the woman from family violence. Then we bring the husband and teach him communication and emotion regulation skills. MILAP consists of nine sessions focused on improving communication, managing stress and difficult emotions, and building healthier relationships."
       },
       {
         "heading": "Impact",
-        "body": "The two phases of pilot studies showed:\n\n- **MILAP is Safe and Accepted by families:** MILAP was accepted by families, including husbands and MILs, and showed no sign of additional risk to women experiencing violence.\n- **Improved relationships and empowered women:** MILAP improved family and spousal relationships, fostered women’s involvement in family decision making, and enhanced women’s mobility, social networks and access to health services.\n- **Less violence at home:** women reporting IPV dropped from 52.5% before receiving intervention to 7.1% afterwards.\n- **Fewer women experiencing depression:** the percentage of women experiencing moderate to severe depressive symptoms declined from 68.8% before the intervention to 3.6% afterwards."
+        "body": "The two phases of pilot studies showed:\n\n- **[MILAP is Safe and Accepted by families](https://link.springer.com/article/10.1007/s00737-025-01643-5):** MILAP was accepted by families, including husbands and MILs, and showed no sign of additional risk to women experiencing violence.\n- **[Improved relationships and empowered women](https://link.springer.com/article/10.1007/s00737-025-01643-5):** MILAP improved family and spousal relationships, fostered women’s involvement in family decision making, and enhanced women’s mobility, social networks and access to health services.\n- **Less violence at home:** women reporting IPV dropped from 52.5% before receiving intervention to 7.1% afterwards.\n- **Fewer women experiencing depression:** the percentage of women experiencing moderate to severe depressive symptoms declined from 68.8% before the intervention to 3.6% afterwards."
       },
       {
         "heading": "What’s Next",
-        "body": "Following two successful pilots, we are currently testing MILAP with 300 families and measuring what it costs, as we prepare to scale it up. We are also developing a plan to integrate MILAP into a government-run, community health worker-led longitudinal care program."
+        "body": "Following two successful pilots, we are currently [testing MILAP with 300 families and measuring what it costs](https://link.springer.com/article/10.1186/s13063-026-09507-8), as we prepare to scale it up. We are also developing a plan to integrate MILAP into a government-run, community health worker-led longitudinal care program."
       }
     ],
     "publications": [
@@ -144,7 +144,7 @@
       },
       {
         "title": "Behind the seen: Searching for peace in a house with violence.",
-        "link": "https://journals.plos.org/globalpublichealth/article?id=10.1371/journal.pgph.0001512"
+        "link": "https://www.acpjournals.org/doi/10.7326/ANNALS-25-04504"
       },
       {
         "title": "Daughters-in-law's perceptions and experiences with MILAP, a family-based intervention to reduce intimate partner violence and improve mental health in Nepal.",
@@ -169,11 +169,11 @@
       },
       {
         "heading": "Our Solution",
-        "body": "We designed BECOME (Behavioral Community-based COmbined Intervention for MEntal Health and NCDs), a home-based integrated behavioral intervention delivered by CHWs for depression and anxiety, and non-communicable diseases (hypertension and diabetes) together. BECOME works through three strategies:\n\n1. Train and support CHWs in behavioral activation, stress management, and motivational interviewing (a counseling style that helps patients to link healthy behaviors to what matters most to them, rather than giving advice), backed by an mHealth app for real-time guidance and supervisor feedback.\n2. **Bring doctors along:** CHWs train doctors to manage their own stress. Doctors learn, often without realizing, the value of good counseling and recommend it to patients.\n3. **Engage leaders:** CHWs present patient stories to health system leaders, who see CHWs working in collaboration with clinicians worth paying and supporting."
+        "body": "We designed BECOME (Behavioral Community-based COmbined Intervention for MEntal Health and NCDs), a home-based integrated behavioral intervention delivered by CHWs for depression and anxiety, and non-communicable diseases (hypertension and diabetes) together. BECOME works through three strategies:\n\n1. Train and support CHWs in behavioral activation, stress management, and [motivational interviewing](https://www.youtube.com/watch?v=kNRHh-x0f9U) (a counseling style that helps patients to link healthy behaviors to what matters most to them, rather than giving advice), backed by an mHealth app for real-time guidance and supervisor feedback.\n2. **Bring doctors along:** CHWs train doctors to manage their own stress. Doctors learn, often without realizing, the value of good counseling and recommend it to patients.\n3. **Engage leaders:** CHWs present patient stories to health system leaders, who see CHWs working in collaboration with clinicians worth paying and supporting."
       },
       {
         "heading": "Impact",
-        "body": "We are currently testing BECOME with 700 patients within the public healthcare system, by training and supporting community health workers employed by the Government of Nepal. We are also measuring what it costs to deliver BECOME, to prepare for scale-up. We expect to see:\n\n- Patients reporting fewer and milder symptoms of depression and anxiety\n- Patients showing better control of blood pressure and blood sugar\n- Patients adopting healthier daily habits, for example, more physical activity, less tobacco use, healthier food eating habits, taking their medicine regularly, and attending regular clinic follow up\n- A program the government can sustain well delivered by CHWs, integrating within the existing primary health system."
+        "body": "We are currently [testing BECOME](https://link.springer.com/article/10.1186/s13063-026-09457-1) with 700 patients within the public healthcare system, by training and supporting community health workers employed by the Government of Nepal. We are also measuring what it costs to deliver BECOME, to prepare for scale-up. We expect to see:\n\n- Patients reporting fewer and milder symptoms of depression and anxiety\n- Patients showing better control of blood pressure and blood sugar\n- Patients adopting healthier daily habits, for example, more physical activity, less tobacco use, healthier food eating habits, taking their medicine regularly, and attending regular clinic follow up\n- A program the government can sustain well delivered by CHWs, integrating within the existing primary health system."
       },
       {
         "heading": "What’s Next",
@@ -212,7 +212,7 @@
     "sections": [
       {
         "heading": "Problem",
-        "body": "Globally, depression is a leading cause of disability, with more than 80% of its burden occurring in low- and middle-income countries (LMICs). Evidence-based treatments for depression are increasingly available, but adherence is often poor, and the same is true for many people living with HIV, especially young people. Clinicians counsel patients to stay on treatment, but usually by telling them what they “should” or “shouldn’t” do. There are proven counseling techniques that help clinicians see things from the patient’s point of view instead of shaming them, but these skills take time to build and are easy to lose, so clinicians slip back into old habits."
+        "body": "Globally, depression is a leading cause of disability, with [more than 80%](https://iris.who.int/server/api/core/bitstreams/40e5a13a-fe50-4efa-b56d-6e8cf00d5bfa/content) of its burden occurring in low- and middle-income countries (LMICs). Evidence-based treatments for depression are increasingly available, but adherence is often poor, and the same is true for many [people living with HIV, especially young people](https://pubmed.ncbi.nlm.nih.gov/38990929/). Clinicians counsel patients to stay on treatment, but usually by telling them what they “should” or “shouldn’t” do. There are [proven counseling techniques](https://link.springer.com/article/10.1186/s40359-021-00557-y) that help clinicians see things from the patient’s point of view instead of shaming them, but these skills take time to build and are easy to lose, so clinicians slip back into old habits."
       },
       {
         "heading": "Our Solution",
@@ -220,7 +220,7 @@
       },
       {
         "heading": "Impact",
-        "body": "We tested COMMIT to help young people with HIV and separately, patients with depression, to help them regularly take medicines:\n\n- High acceptance by health care workers\n- Supportive supervision helped maintaining motivational interviewing skills"
+        "body": "We tested COMMIT to help [young people with HIV](https://journals.plos.org/globalpublichealth/article?id=10.1371/journal.pgph.0002911) and separately, patients with depression, to help them regularly take medicines:\n\n- [High acceptance](https://journals.plos.org/globalpublichealth/article?id=10.1371/journal.pgph.0002911) by health care workers\n- Supportive supervision helped [maintaining motivational interviewing skills](https://journals.plos.org/globalpublichealth/article?id=10.1371/journal.pgph.0002911)"
       },
       {
         "heading": "What’s Next",
@@ -259,7 +259,7 @@
       },
       {
         "heading": "Our Solution",
-        "body": "We developed an evidence-based intervention for perinatal depression by integrating WHO Thinking Healthy Programme (THP) into an existing longitudinal community health worker (CHW) program that follows women over time. Instead of offering mental health care as a separate service, CHWs deliver THP during their ongoing contacts with women throughout the perinatal period, which supports continuity of care and reduces the stigma of seeking mental health services."
+        "body": "We developed an evidence-based intervention for perinatal depression by integrating [WHO Thinking Healthy Programme (THP)](https://www.who.int/publications/i/item/WHO-MSD-MER-15.1) into an existing longitudinal community health worker (CHW) program that follows women over time. Instead of offering mental health care as a separate service, CHWs deliver THP during their ongoing contacts with women throughout the perinatal period, which supports continuity of care and reduces the stigma of seeking mental health services."
       },
       {
         "heading": "Impact",
@@ -310,11 +310,11 @@
     "sections": [
       {
         "heading": "Problem",
-        "body": "People living with HIV often face stigma and discrimination, and the burden is greater for those who also face discrimination because of their gender, race, or mental health. Due to the fear of this stigma, and of others finding out their HIV status, about one-third of people living with HIV stop taking their medication. But most health care workers say they don’t have negative attitudes or stigmatizing behaviors."
+        "body": "People living with HIV often face stigma and discrimination, and the burden is greater for those who also face discrimination because of their gender, race, or mental health. Due to the fear of this stigma, and of others finding out their HIV status, about [one-third of people living with HIV stop taking their medication](https://napn.org.np/wp-content/uploads/2024/12/Nepal-SI-2.0-Report-2022.pdf). But most health care workers say they don’t have negative attitudes or stigmatizing behaviors."
       },
       {
         "heading": "Our Solution",
-        "body": "INCLUDE is a digital tool co-designed with the government and communities, including people living with HIV. At each visit to an HIV clinic, patients rate their experience of stigma in care and how much it was linked to their HIV status, mental health, sexual orientation or ethnicity. INCLUDE compares these scores with earlier visits. All of this information feeds into a dashboard that provides clinicians with a clear picture of how intersectional stigma affects care, along with targeted actionable stigma reduction strategies using motivational interviewing techniques. Each month, the clinic team meets to review the results and agree on changes, such as staff training and peer support groups."
+        "body": "INCLUDE is a digital tool co-designed with the government and communities, including people living with HIV. At each visit to an HIV clinic, patients rate their experience of stigma in care and how much it was linked to their HIV status, mental health, sexual orientation or ethnicity. INCLUDE compares these scores with earlier visits. All of this information feeds into a dashboard that provides clinicians with a clear picture of how intersectional stigma affects care, along with targeted actionable stigma reduction strategies [using motivational interviewing techniques](https://pubmed.ncbi.nlm.nih.gov/38990929/). Each month, the clinic team meets to review the results and agree on changes, such as staff training and peer support groups."
       },
       {
         "heading": "Impact",
@@ -353,7 +353,7 @@
     "sections": [
       {
         "heading": "Problem",
-        "body": "Suicide causes more than one in every 100 deaths worldwide. In Nepal, 6.5% of adults currently have thoughts of suicide, yet only four in ten adults with a mental health condition have talked to anyone about their symptoms. Primary health care facilities are often the first place people go for care, but health workers there rarely ask patients about suicidal thoughts, help them plan how to stay safe, or follow up after their visit. Many health workers lack training or feel unsure about raising a topic that carries strong stigma."
+        "body": "Suicide causes [more than one in every 100 deaths worldwide](https://www.who.int/teams/mental-health-and-substance-use/data-research/suicide-data). In Nepal, [6.5% of adults currently have thoughts of suicide](https://elibrary.nhrc.gov.np/bitstream/20.500.14356/1201/1/4017-Manuscript-26783-1-10-20220313.pdf), yet [only four in ten adults with a mental health condition have talked to anyone about their symptoms](https://nhrc.gov.np/publication/report-of-national-mental-health-survey-2020/). Primary health care facilities are often the first place people go for care, but health workers there rarely ask patients about suicidal thoughts, help them plan how to stay safe, or follow up after their visit. Many health workers lack training or feel unsure about raising a topic that carries strong stigma."
       },
       {
         "heading": "Our Solution",
@@ -365,13 +365,13 @@
       },
       {
         "heading": "What’s Next",
-        "body": "The Government of Nepal has introduced a new national guideline (2026) on suicide risk assessment and management. Learning from P-SuPP will help strengthen how the guideline is put into practice, and we plan to work with the government to scale it for wider reach."
+        "body": "The Government of Nepal has introduced [a new national guideline](https://edcd.gov.np/uploads/resource/6acdd827b618f.pdf) (2026) on suicide risk assessment and management. Learning from P-SuPP will help strengthen how the guideline is put into practice, and we plan to work with the government to scale it for wider reach."
       }
     ],
     "publications": [
       {
         "title": "National Guideline on Suicide Risk Assessment and Management 2083",
-        "link": "#"
+        "link": "https://edcd.gov.np/uploads/resource/6acdd827b618f.pdf"
       }
     ]
   },
@@ -388,7 +388,7 @@
     "sections": [
       {
         "heading": "Problem",
-        "body": "The world's population, including Nepal's, is aging quickly, and the number of people over 60 is expected to double by 2050. Many older adults with dementia also live with depression, anxiety, high blood pressure, or diabetes, which makes their care more complex. Yet there are few locally adapted services to support them, and community programs for mental health and chronic diseases often leave out people with dementia. Families provide most of the care, usually with little guidance or support."
+        "body": "The world's population, including Nepal's, is aging quickly, and the [number of people over 60 is expected to double by 2050](https://www.who.int/news-room/fact-sheets/detail/ageing-and-health). Many older adults with dementia also live with [depression, anxiety, high blood pressure, or diabetes](https://pmc.ncbi.nlm.nih.gov/articles/PMC7614734), which makes their care more complex. Yet there are few locally adapted services to support them, and community programs for mental health and chronic diseases often leave out people with dementia. Families provide most of the care, usually with little guidance or support."
       },
       {
         "heading": "Our Solution",
@@ -439,11 +439,11 @@
     "sections": [
       {
         "heading": "Problem",
-        "body": "Suicide causes more than 700,000 deaths worldwide each year. Gay, bisexual, and other men who have sex with men (GBMSM) are among those at highest risk. Yet mental health services rarely reach them."
+        "body": "Suicide causes [more than 700,000 deaths](https://www.who.int/news-room/fact-sheets/detail/suicide) worldwide each year. Gay, bisexual, and other men who have sex with men (GBMSM) are [among those at highest risk](https://pmc.ncbi.nlm.nih.gov/articles/PMC10664887/). Yet [mental health services rarely reach them](https://pmc.ncbi.nlm.nih.gov/articles/PMC11015371/)."
       },
       {
         "heading": "Proposed Solution",
-        "body": "Chissa is a mobile tool that notices when a person's risk of suicide rises and offers support at that moment. We are building it with GBMSM communities, based on their own preferences for mobile support. The name comes from a word of love and admiration used among GBMSM communities in Nepal, reflecting a caring, community-centered approach to suicide prevention."
+        "body": "Chissa is a mobile tool that notices when a person's risk of suicide rises and offers support at that moment. We are building it with GBMSM communities, based on [their own preferences for mobile support](https://pmc.ncbi.nlm.nih.gov/articles/PMC11015371/). The name comes from a word of love and admiration used among GBMSM communities in Nepal, reflecting a caring, community-centered approach to suicide prevention."
       },
       {
         "heading": "Impact",
@@ -509,7 +509,7 @@
     "sections": [
       {
         "heading": "Problem",
-        "body": "Around 16% of people worldwide live with some form of disability. Women make up more than half of this group globally, and nearly half in Nepal. Their sexual and reproductive health needs are often ignored by their families, their communities, and health services. A woman who is blind may be told by her family that she cannot take care of a child. A woman who is deaf may go to a pharmacy and never be asked if she is pregnant. A woman who uses a wheelchair may find that the toilet marked for people with disabilities is locked. These barriers keep many women with disabilities from getting the care they need."
+        "body": "Around 16% of people worldwide live with some form of [disability](https://www.who.int/news-room/fact-sheets/detail/disability-and-health). Women make up [more than half of this group globally](https://www.who.int/news-room/fact-sheets/detail/disability-and-health), and [nearly half in Nepal](https://censusresults.nsonepal.gov.np/downloads/thematic?type=report). Their sexual and reproductive health needs are often ignored by their families, their communities, and health services. A woman who is blind may be told by her family that she cannot take care of a child. A woman who is deaf may go to a pharmacy and never be asked if she is pregnant. A woman who uses a wheelchair may find that the toilet marked for people with disabilities is locked. These barriers keep many women with disabilities from getting the care they need."
       },
       {
         "heading": "What We Did",

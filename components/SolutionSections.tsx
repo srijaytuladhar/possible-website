@@ -6,10 +6,48 @@ import type { SolutionSection } from "@/lib/solutions";
 
 const textClass = "text-zinc-700 leading-relaxed font-light text-[16px]";
 
+const linkClass =
+  "text-secondary-blue font-medium underline decoration-secondary-blue/40 underline-offset-2 rounded-sm bg-secondary-blue/10 px-0.5 hover:bg-secondary-blue/20 hover:decoration-secondary-blue transition-colors";
+
+/** Plain-text link: [words](https://...) or [words](/internal-page) */
+function InlineLink({ href, children }: { href: string; children: ReactNode }) {
+  if (/^https?:\/\//i.test(href)) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={href} className={linkClass}>
+      {children}
+    </Link>
+  );
+}
+
+// [text](url) - the url may contain one level of (parentheses)
+const LINK_RE = /\[([^\]]+)\]\(((?:[^\s()]|\([^\s()]*\))+)\)/g;
+
 function renderInline(text: string): ReactNode[] {
-  return text
-    .split(/\*\*(.+?)\*\*/g)
-    .map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+  const nodes: ReactNode[] = [];
+  let last = 0;
+  let key = 0;
+  const pushBold = (chunk: string) =>
+    chunk
+      .split(/\*\*(.+?)\*\*/g)
+      .forEach((part, i) => part && nodes.push(i % 2 ? <strong key={key++}>{part}</strong> : part));
+
+  for (const m of text.matchAll(LINK_RE)) {
+    pushBold(text.slice(last, m.index));
+    nodes.push(
+      <InlineLink key={key++} href={m[2]}>
+        {m[1]}
+      </InlineLink>
+    );
+    last = m.index + m[0].length;
+  }
+  pushBold(text.slice(last));
+  return nodes;
 }
 
 /** Turns the plain text typed in the admin portal into paragraphs and lists. */
