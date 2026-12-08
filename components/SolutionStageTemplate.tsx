@@ -28,9 +28,9 @@ interface SolutionStageTemplateProps {
 }
 
 const STAGE_BUTTONS = {
-  scale: { label: "Fund us to scale", color: "pink" },
-  test: { label: "Fund this to adapt", color: "blue" },
-  innovate: { label: "Fund this work", color: "pink" },
+  scale: { label: "Support us to scale", color: "pink" },
+  test: { label: "Support us to adapt", color: "blue" },
+  innovate: { label: "Fund Our Innovations", color: "pink" },
   pipeline: null,
 } as const;
 

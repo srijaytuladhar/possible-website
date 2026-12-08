@@ -4,40 +4,37 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NepalMap } from "nepal-district-map";
 
 const BLUE = "#00B2E2";
-// Research sites use a colour that is visually identical to BLUE (1 unit off in the
-// blue channel). It lets us find their paths in the rendered map without relying
-// on any attribute names, so we can draw their pink borders.
 const SITE_BLUE = "#00B2E3";
-const SITE_BLUE_RGB = "rgb(0, 178, 227)";
+const SITE_BLUE_RGB = "rgb(0,178,227)";
 const PINK = "#ED2E84";
 
-type Outline = { d: string; matrix: string };
+type SiteShape = {
+  d: string;
+  matrix: string;
+  cx: number;
+  cy: number;
+  bw: number;
+  bh: number;
+};
 
 type Frame = {
   viewBox: string;
   box: { left: number; top: number; width: number; height: number };
-};
-
-type Hover = Frame & {
-  name: string;
-  d: string;
-  matrix: string; // element-local -> svg viewBox space
-  cx: number; // centre in viewBox space
-  cy: number;
-  bw: number; // size in viewBox space
-  bh: number;
   vbW: number;
 };
 
-type Borders = Frame & { items: Outline[] };
+type HoverState = Frame &
+  SiteShape & {
+    name: string;
+  };
 
 export default function InteractivePresenceMap() {
-  const [hover, setHover] = useState<Hover | null>(null);
-  const [borders, setBorders] = useState<Borders | null>(null);
-  const [learned, setLearned] = useState<Record<string, Outline>>({});
+  const [hover, setHover] = useState<HoverState | null>(null);
+  const [frame, setFrame] = useState<Frame | null>(null);
+  const [siteShapes, setSiteShapes] = useState<SiteShape[]>([]);
   const mapRef = useRef<HTMLDivElement>(null);
-  const lastTargetRef = useRef<Element | null>(null);
-  const pointerRef = useRef<{ x: number; y: number } | null>(null);
+  // Map each rendered SVG path element directly to its geometry so we never grab the wrong path
+  const elementShapeMapRef = useRef<WeakMap<Element, SiteShape>>(new WeakMap());
 
   // 12 Research & Implementation Sites
   const researchSites = useMemo(
@@ -58,9 +55,11 @@ export default function InteractivePresenceMap() {
     []
   );
 
-  const researchSitesSet = useMemo(() => new Set(researchSites), [researchSites]);
+  const researchSitesSet = useMemo(
+    () => new Set(researchSites.map((s) => s.toLowerCase())),
+    [researchSites]
+  );
 
-  // The whole map looks blue; research sites are tagged with SITE_BLUE
   const mapData = useMemo(() => {
     const data: Record<string, { color: string; tooltip: string }> = {};
     researchSites.forEach((name) => {
@@ -69,8 +68,7 @@ export default function InteractivePresenceMap() {
     return data;
   }, [researchSites]);
 
-  // Geometry helper shared by the border scan and the hover zoom
-  const geometryOf = (el: SVGGraphicsElement) => {
+  const geometryOf = useCallback((el: SVGGraphicsElement) => {
     const svg = el.ownerSVGElement;
     const wrap = mapRef.current;
     const vb = svg?.viewBox?.baseVal;
@@ -92,45 +90,57 @@ export default function InteractivePresenceMap() {
     const sr = svg.getBoundingClientRect();
 
     return {
-      d,
-      matrix: `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`,
-      cx: m.a * lx + m.c * ly + m.e,
-      cy: m.b * lx + m.d * ly + m.f,
-      bw: b.width * Math.abs(m.a),
-      bh: b.height * Math.abs(m.d),
-      vbW: vb.width,
-      viewBox: `${vb.x} ${vb.y} ${vb.width} ${vb.height}`,
-      box: {
-        left: sr.left - wr.left,
-        top: sr.top - wr.top,
-        width: sr.width,
-        height: sr.height,
+      shape: {
+        d,
+        matrix: `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`,
+        cx: m.a * lx + m.c * ly + m.e,
+        cy: m.b * lx + m.d * ly + m.f,
+        bw: b.width * Math.abs(m.a),
+        bh: b.height * Math.abs(m.d),
+      },
+      frame: {
+        vbW: vb.width,
+        viewBox: `${vb.x} ${vb.y} ${vb.width} ${vb.height}`,
+        box: {
+          left: sr.left - wr.left,
+          top: sr.top - wr.top,
+          width: sr.width,
+          height: sr.height,
+        },
       },
     };
-  };
+  }, []);
 
-  // Find every research-site path (by its tag colour) and keep its outline
+  // Scan all 12 pink-bordered research-site paths and index their exact DOM nodes
   const scan = useCallback(() => {
     const wrap = mapRef.current;
     const svg = wrap?.querySelector("svg");
     if (!wrap || !svg) return;
 
-    let frame: Frame | null = null;
-    const items: Outline[] = [];
+    let nextFrame: Frame | null = null;
+    const shapes: SiteShape[] = [];
+    const weakMap = new WeakMap<Element, SiteShape>();
 
     svg.querySelectorAll<SVGGraphicsElement>("path, polygon").forEach((el) => {
-      if (getComputedStyle(el).fill.replace(/\s+/g, "") !== SITE_BLUE_RGB.replace(/\s+/g, ""))
-        return;
-      const g = geometryOf(el);
-      if (!g) return;
-      frame = { viewBox: g.viewBox, box: g.box };
-      items.push({ d: g.d, matrix: g.matrix });
+      const fill = getComputedStyle(el).fill.replace(/\s+/g, "");
+      if (fill !== SITE_BLUE_RGB) return;
+
+      const geo = geometryOf(el);
+      if (!geo) return;
+
+      nextFrame = geo.frame;
+      shapes.push(geo.shape);
+      weakMap.set(el, geo.shape);
     });
 
-    const next: Borders | null = frame && items.length ? { ...(frame as Frame), items } : null;
-    setBorders((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    elementShapeMapRef.current = weakMap;
+    if (nextFrame) {
+      setFrame((prev) => (JSON.stringify(prev) === JSON.stringify(nextFrame) ? prev : nextFrame));
+    }
+    if (shapes.length) {
+      setSiteShapes((prev) => (JSON.stringify(prev) === JSON.stringify(shapes) ? prev : shapes));
+    }
+  }, [geometryOf]);
 
   useEffect(() => {
     const wrap = mapRef.current;
@@ -144,7 +154,7 @@ export default function InteractivePresenceMap() {
 
     schedule();
     const mo = new MutationObserver(schedule);
-    mo.observe(wrap, { childList: true, subtree: true });
+    mo.observe(wrap, { childList: true, subtree: true, attributes: true });
     const ro = new ResizeObserver(schedule);
     ro.observe(wrap);
     window.addEventListener("resize", schedule);
@@ -157,50 +167,63 @@ export default function InteractivePresenceMap() {
     };
   }, [scan]);
 
-  // Build the zoom/highlight geometry from the district path under the cursor
-  const buildHover = useCallback((name: string): Hover | null => {
-    const wrap = mapRef.current;
-    if (!wrap) return null;
-
-    let el = lastTargetRef.current?.closest("path, polygon") as SVGGraphicsElement | null;
-    if ((!el || !wrap.contains(el)) && pointerRef.current) {
-      const p = pointerRef.current;
-      el = document
-        .elementFromPoint(p.x, p.y)
-        ?.closest("path, polygon") as SVGGraphicsElement | null;
-    }
-    if (!el || !wrap.contains(el)) return null;
-
-    const g = geometryOf(el);
-    return g ? { name, ...g } : null;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const handleHover = useCallback(
+  // Trigger popup ONLY when hovering a pink-bordered research site
+  const handleDistrictHover = useCallback(
     (districtName: string | null) => {
-      if (!districtName || !researchSitesSet.has(districtName)) {
+      if (!districtName || !researchSitesSet.has(districtName.trim().toLowerCase()) || !frame) {
         setHover(null);
         return;
       }
-      const next = buildHover(districtName);
-      if (!next) return;
-      setHover((prev) => (prev?.name === districtName ? prev : next));
-      // Fallback: remember each hovered site's outline in case the colour scan finds nothing
-      setLearned((prev) =>
-        prev[districtName]
-          ? prev
-          : { ...prev, [districtName]: { d: next.d, matrix: next.matrix } }
-      );
+
+      const wrap = mapRef.current;
+      if (!wrap) return;
+
+      // Find the exact hovered path currently under :hover inside the map
+      const hoveredEls = wrap.querySelectorAll("path:hover, polygon:hover");
+      let matchedShape: SiteShape | undefined;
+
+      for (let i = hoveredEls.length - 1; i >= 0; i--) {
+        const shape = elementShapeMapRef.current.get(hoveredEls[i]);
+        if (shape) {
+          matchedShape = shape;
+          break;
+        }
+      }
+
+      // Fallback: compute geometry directly from the hovered SITE_BLUE path if WeakMap missed
+      if (!matchedShape) {
+        for (let i = hoveredEls.length - 1; i >= 0; i--) {
+          const el = hoveredEls[i] as SVGGraphicsElement;
+          if (getComputedStyle(el).fill.replace(/\s+/g, "") === SITE_BLUE_RGB) {
+            const geo = geometryOf(el);
+            if (geo) {
+              matchedShape = geo.shape;
+              break;
+            }
+          }
+        }
+      }
+
+      if (!matchedShape) {
+        setHover(null);
+        return;
+      }
+
+      setHover({
+        name: districtName,
+        ...frame,
+        ...matchedShape,
+      });
     },
-    [buildHover, researchSitesSet]
+    [frame, geometryOf, researchSitesSet]
   );
 
-  // Enlarge small districts more than big ones
+  // Scale factor around the district's true center (cx, cy) in viewBox space
   const scale = hover
-    ? Math.min(Math.max((hover.vbW * 0.1) / Math.max(hover.bw, hover.bh, 1), 1.5), 4.5)
+    ? Math.min(Math.max((hover.vbW * 0.1) / Math.max(hover.bw, hover.bh, 1), 1.6), 4.2)
     : 1;
 
-  // Label font size (viewBox units), fitted to the enlarged district
+  // Label font size fitted cleanly to the zoomed district
   const fontSize = hover
     ? Math.max(
         Math.min(
@@ -208,23 +231,16 @@ export default function InteractivePresenceMap() {
           hover.bh * scale * 0.5,
           hover.vbW * 0.028
         ),
-        hover.vbW * 0.009
+        hover.vbW * 0.0095
       )
     : 0;
-
-  // Pink borders: from the colour scan, or (fallback) from districts hovered so far
-  const borderFrame: Borders | null =
-    borders ??
-    (hover && Object.keys(learned).length
-      ? { viewBox: hover.viewBox, box: hover.box, items: Object.values(learned) }
-      : null);
 
   return (
     <section className="py-20 bg-zinc-50 border-y border-zinc-100 px-6 sm:px-8 relative overflow-hidden">
       <style>{`
-        @keyframes site-grow {
-          from { transform: scale(1); }
-          to   { transform: scale(var(--site-scale)); }
+        @keyframes site-pop {
+          from { opacity: 0.4; }
+          to   { opacity: 1; }
         }
         @keyframes site-label {
           from { opacity: 0; }
@@ -259,18 +275,9 @@ export default function InteractivePresenceMap() {
             </svg>
           </div>
 
-          {/* The map itself never moves or scales */}
           <div
             ref={mapRef}
             className="w-full max-w-4xl flex items-center justify-center nepal-map-container relative"
-            // Capture phase runs before the map's own hover handler, so we always
-            // know which district path the cursor is on.
-            onMouseOverCapture={(e) => {
-              lastTargetRef.current = e.target as Element;
-            }}
-            onMouseMove={(e) => {
-              pointerRef.current = { x: e.clientX, y: e.clientY };
-            }}
             onMouseLeave={() => setHover(null)}
           >
             <NepalMap
@@ -282,30 +289,30 @@ export default function InteractivePresenceMap() {
               hoverColor={BLUE}
               showLabels={false}
               showTooltip={false}
-              onDistrictHover={handleHover}
+              onDistrictHover={handleDistrictHover}
               className="w-full h-auto select-none cursor-pointer"
               maxHeight="520px"
             />
 
-            {/* Permanent pink borders on the research sites */}
-            {borderFrame && (
+            {/* Permanent pink borders on the 12 research sites */}
+            {frame && siteShapes.length > 0 && (
               <svg
                 className="absolute pointer-events-none"
                 style={{
-                  left: borderFrame.box.left,
-                  top: borderFrame.box.top,
-                  width: borderFrame.box.width,
-                  height: borderFrame.box.height,
+                  left: frame.box.left,
+                  top: frame.box.top,
+                  width: frame.box.width,
+                  height: frame.box.height,
                   overflow: "visible",
                 }}
-                viewBox={borderFrame.viewBox}
+                viewBox={frame.viewBox}
                 aria-hidden="true"
               >
-                {borderFrame.items.map((o, i) => (
+                {siteShapes.map((s, i) => (
                   <path
                     key={i}
-                    d={o.d}
-                    transform={o.matrix}
+                    d={s.d}
+                    transform={s.matrix}
                     fill="none"
                     stroke={PINK}
                     strokeWidth={2}
@@ -316,7 +323,7 @@ export default function InteractivePresenceMap() {
               </svg>
             )}
 
-            {/* Hovered research site: pink highlighted + zoomed copy with its name */}
+            {/* Hovered pink-bordered research site: zoomed in place with its label */}
             {hover && (
               <svg
                 className="absolute pointer-events-none"
@@ -330,27 +337,29 @@ export default function InteractivePresenceMap() {
                 viewBox={hover.viewBox}
                 aria-hidden="true"
               >
-                <g key={hover.name}>
-                  <g transform={hover.matrix}>
-                    <path
-                      d={hover.d}
-                      fill={PINK}
-                      stroke="#ffffff"
-                      strokeWidth={2}
-                      strokeLinejoin="round"
-                      vectorEffect="non-scaling-stroke"
-                      style={
-                        {
-                          "--site-scale": scale,
-                          transformBox: "fill-box",
-                          transformOrigin: "center",
-                          transform: `scale(${scale})`,
-                          animation: "site-grow 350ms cubic-bezier(0.22, 1, 0.36, 1)",
-                          filter: `drop-shadow(0 0 0 ${PINK}) drop-shadow(0 0 3px ${PINK}) drop-shadow(0 4px 8px rgba(0,0,0,0.3))`,
-                        } as React.CSSProperties
-                      }
-                    />
+                <g
+                  key={hover.name}
+                  style={{ animation: "site-pop 200ms cubic-bezier(0.22, 1, 0.36, 1)" }}
+                >
+                  {/* Scale around exact center (cx, cy) in SVG viewBox space so it never shifts */}
+                  <g
+                    transform={`translate(${hover.cx} ${hover.cy}) scale(${scale}) translate(${-hover.cx} ${-hover.cy})`}
+                  >
+                    <g transform={hover.matrix}>
+                      <path
+                        d={hover.d}
+                        fill={PINK}
+                        stroke="#ffffff"
+                        strokeWidth={2}
+                        strokeLinejoin="round"
+                        vectorEffect="non-scaling-stroke"
+                        style={{
+                          filter: `drop-shadow(0 0 3px ${PINK}) drop-shadow(0 4px 8px rgba(0,0,0,0.3))`,
+                        }}
+                      />
+                    </g>
                   </g>
+
                   <text
                     x={hover.cx}
                     y={hover.cy}
@@ -365,7 +374,7 @@ export default function InteractivePresenceMap() {
                     style={{
                       textTransform: "uppercase",
                       letterSpacing: "0.04em",
-                      animation: "site-label 300ms ease-out 120ms both",
+                      animation: "site-label 220ms ease-out 60ms both",
                     }}
                   >
                     {hover.name}
