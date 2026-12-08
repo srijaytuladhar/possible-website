@@ -19,12 +19,12 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: "Possible | Advancing Health Innovation in Nepal",
+  title: "Possible",
   description: "Possible is a collaboration advancing health innovation in Nepal through evidence-based integrated care models, co-designing, testing, and scaling community care systems.",
   keywords: ["Possible Health", "Nepal", "Community Health Workers", "Healthcare Innovation", "CHW", "Global Health", "Sambhav Nepal"],
   authors: [{ name: "Possible Health" }],
   openGraph: {
-    title: "Possible | Advancing Health Innovation in Nepal",
+    title: "Possible",
     description: "Co-designing, testing, and scaling solutions that strengthen community care systems in Nepal.",
     type: "website",
     locale: "en_US",

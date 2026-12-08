@@ -5,7 +5,7 @@ const usBoardMembers = [
     id: "us-1",
     name: "Duncan Maru, MD, PhD",
     role: "Co-founder and Advisor",
-    image: "https://possiblehealth.org/wp-content/uploads/2014/02/Duncan-Maru1-1.jpg",
+    image: "/team/Duncan.jpg",
     linkedin: "https://www.linkedin.com/in/duncan-maru-63b7821b/",
     bio: "Duncan Maru, MD, PhD, is a co-founder and currently serves as an advisor and board member. He previously served as Interim CEO. Duncan is currently a faculty member at Mount Sinai's Arnhold Institute of Global Health. Duncan previously practiced on the Complex Care Service at Boston Children's Hospital. Duncan graduated from Harvard College, received his MD/PhD from Yale University, and completed the Harvard Combined Internal Medicine-Pediatrics Program and the Brigham and Women's Global Health Equity Residency Program. Duncan's work as a doctor and epidemiologist has generated over 40 peer-reviewed articles. In 2015, he was named a Schwab Foundation Social Entrepreneur of the Year."
   },
@@ -13,7 +13,7 @@ const usBoardMembers = [
     id: "us-2",
     name: "Kim Lipman-White",
     role: "Board Member",
-    image: "https://possiblehealth.org/wp-content/uploads/2018/10/Kim-Photo-1.png",
+    image: "/team/kim.png",
     linkedin: "https://www.linkedin.com/in/kim-lipman-white/",
     bio: "Kim supports the partnerships, finance, and people and culture teams of Possible in systems building. Kim brings development, strategy, and operations experience with several nonprofit organizations, including four years as an Operations and Logistics Manager for Orbis International's Flying Eye Hospital. Kim received her Master of Science in Global Health in Public Policy from the University of Edinburgh, and her Bachelor of Science in Biomedical Engineering from Columbia University."
   },
@@ -21,7 +21,7 @@ const usBoardMembers = [
     id: "us-3",
     name: "Scott Halliday, PhD",
     role: "Board Member and Advisor",
-    image: "https://possiblehealth.org/wp-content/uploads/2016/12/scott_308x308-1.jpg",
+    image: "/team/scott.jpg",
     linkedin: "https://www.linkedin.com/in/scott-halliday-phd/",
     bio: "Scott Halliday, PhD currently serves as a board member and advisor. Previously, Scott served as a Senior Implementation Research Manager. Scott is an Implementation Science Researcher with the Washington State Department of Children, Youth & Families. Scott holds a PhD in Implementation Science from the University of Washington, where he coordinated the Nepal Studies Initiative."
   }
@@ -32,7 +32,7 @@ const nepalBoardMembers = [
     id: "np-1",
     name: "Indira Basnett, MD, MPH",
     role: "Board Chair",
-    image: "https://possiblehealth.org/wp-content/uploads/2021/11/Dr.-Indira.jpg",
+    image: "/team/indira.jpg",
     linkedin: "https://www.linkedin.com/in/indira-basnett-13a10515/",
     bio: "Dr. Basnett is currently working as a freelance consultant. She has more than thirty eight years of working experience in Nepal's health sector; she started her career as medical officer in a public health facility; worked as Country Director of a reputed INGO, and Advisor in bilateral agencies working in the health sector, up to decision-making roles at the policy level in the Ministry of Health and Population and its divisions. Dr. Basnett worked for a long time with NSMP (Nepal Safer Motherhood Project, managed by OPTIONS and funded by DFID) due to her deep-rooted passion for reducing maternal mortality in Nepal. While working with bilateral agencies and INGOs, particularly in reproductive health, she achieved a successful record of accomplishments and obtained MoHP approval on a number of policies/guidelines. Before joining the Nepal Health Sector Support Program/DFID, she worked with Possible for a year, operationalizing the PPP model in two remote districts (Dolakha and Achham). She is a strong advocate of reproductive health rights; her major strengths include evidence-based advocacy for policy reform and translating reproductive health rights into practice. She serves as an author and reviewer for the peer-reviewed Reproductive Health Matters Journal."
   },
@@ -40,7 +40,7 @@ const nepalBoardMembers = [
     id: "np-2",
     name: "Meeta Sainju Pradhan, PhD",
     role: "Vice-Chair",
-    image: "https://possiblehealth.org/wp-content/uploads/2021/06/Meeta.jpg",
+    image: "/team/Meeta.jpg",
     linkedin: "https://www.linkedin.com/in/meeta-sainju-pradhan/",
     bio: "Dr. Pradhan has had extensive experience in the development sector in Nepal, most recently as Director of the Himalayan Program of The Mountain Institute. Over the years she has held technical and senior management positions across management, design, monitoring, and evaluation of multi-sectoral development programs, as well as research on poverty alleviation, gender equality, and social inclusion. She has worked with the Mountain Institute, Care International Nepal, UNICEF Nepal, and the Makalu Barun National Park and Conservation Area Project, alongside freelance consulting work. She recently completed \"A Study on the State of Social Inclusion in Nepal,\" a national-level study led by the Central Department of Anthropology of Tribhuvan University, as a Team Leader and Gender Equality and Social Inclusion Advisor — work that will inform targeted policy interventions and Nepal's progress toward SDG 2030. She holds a Ph.D. from the University of Michigan, Ann Arbor, USA in Sociology."
   },
@@ -48,7 +48,7 @@ const nepalBoardMembers = [
     id: "np-3",
     name: "Sushama Gautam",
     role: "Board Secretary",
-    image: "https://possiblehealth.org/wp-content/uploads/2021/06/Sushama.jpg",
+    image: "/team/Sushama.jpg",
     linkedin: "https://www.linkedin.com/in/sushama-gautam/",
     bio: "Advocate Gautam serves as Litigation Officer of the Forum for Women, Law, and Development (FWLD). She completed her law degree from Nepal Law Campus, Kathmandu, and is currently pursuing an LL.M. in International and Criminal Law from Tribhuvan University. She began her career in Dang and served as District Legal Aid Officer of the Legal Aid Project of the Nepal Bar Association from 2059 to 2063 B.S. across different districts. She has expertise in gender justice, citizenship issues, and women's and children's rights, and has worked as a resource person on women's and children's rights."
   },
@@ -72,7 +72,7 @@ const nepalBoardMembers = [
     id: "np-6",
     name: "Manish Prasai, MBA",
     role: "Board Member",
-    image: "https://possiblehealth.org/wp-content/uploads/2021/06/Manish.jpg",
+    image: "/team/Manish.jpg",
     linkedin: "https://www.linkedin.com/in/manish-prasai/",
     bio: "Mr. Prasai has more than 20 years of experience in the disability sector. He is currently Program and Administrative Manager for the National Federation of Disabled Nepal (NFDN), overseeing all projects and programs NFDN implements under its various partnerships. He has led advocacy activities on disability issues at district, regional, and national levels and has contributed to drafting strategies and guidelines, including accessibility guidelines for the Government of Nepal. He holds an MBA and is currently pursuing an MPhil in Sociology from Tribhuvan University."
   },
@@ -315,7 +315,7 @@ const teamMembersData = [
     id: "tm-27",
     name: "Dan Schwarz, MD, MPH",
     role: "Advisor",
-    image: "/team/dan.jpg",
+    image: "/team/Dan.jpg",
     linkedin: "https://www.linkedin.com/in/dan-schwarz-md-mph/",
     bio: "Dan Schwarz is an Advisor for Possible. Dan supports our medical and community health work by ensuring the delivery of health services is evidence-based and in line with global best practices. Previously, Dan was the Executive Director of Possible from 2009 – 2011, and subsequently, the Chief Medical Officer until 2017. Dan is a general internist and pediatrician, based at the Division of Global Health Equity at the Brigham and Women’s Hospital and Harvard Medical School in Boston. He serves as the Associate Director of Primary Health Care for Ariadne Labs, and sits on the Leadership Group of the Primary Healthcare Performance Initiative (PHCPI), in collaboration with the WHO, World Bank Group, and Bill & Melinda Gates Foundation."
   },

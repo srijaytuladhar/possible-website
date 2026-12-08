@@ -4,7 +4,7 @@ import { useState, useEffect, use } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, User, Share2, Check, Loader2 } from "lucide-react";
-import { allTeamMembers, TeamMember } from "@/components/teamData";
+import { allTeamMembers, resolveTeamImage, TeamMember } from "@/components/teamData";
 
 function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -35,7 +35,7 @@ export default function TeamMemberDetailPage({
             id: data.member.id,
             name: data.member.name,
             role: data.member.role,
-            image: data.member.image || '',
+            image: resolveTeamImage(data.member.id, data.member.image),
             bio: data.member.bio || '',
             linkedin: data.member.linkedin || undefined,
           });

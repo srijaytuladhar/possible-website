@@ -269,7 +269,7 @@ export default function SolutionStageTemplate({
                     href="/donate"
                     className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary-pink text-white font-semibold text-sm shadow-md shadow-primary-pink/20 hover:bg-primary-pink/90 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
                   >
-                    <span>Fund our innovation</span>
+                    <span>Fund this work</span>
                     <ArrowRight className="w-4 h-4 stroke-[2.5]" />
                   </Link>
                 )}

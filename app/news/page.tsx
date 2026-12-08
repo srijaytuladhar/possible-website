@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, Calendar, Tag, ArrowRight, X, Mail, Sparkles, Clock } from "lucide-react";
+import { ArrowLeft, Calendar, Tag, ArrowRight, X, Mail, Sparkles, Clock, Check, Link as LinkIcon } from "lucide-react";
 
 interface Article {
   id: string;
@@ -17,11 +17,32 @@ interface Article {
   readTime: string;
 }
 
+/**
+ * Image links pasted from the admin portal can be on any host, and a Google Drive "view" link is a
+ * web page, not an image, so turn it into a direct image link.
+ */
+function articleImageSrc(url: string): string {
+  const drive = url.match(/^https?:\/\/drive\.google\.com\/file\/d\/([^/?#]+)/i);
+  return drive ? `https://drive.google.com/uc?export=view&id=${drive[1]}` : url;
+}
+
+/** Share links for an article. The news page has one URL, so the link points to it. */
+function shareLinks(article: Article) {
+  const url = encodeURIComponent(`${window.location.origin}/news`);
+  const text = encodeURIComponent(article.title);
+  return {
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${url}`,
+    x: `https://twitter.com/intent/tweet?url=${url}&text=${text}`,
+    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
+  };
+}
+
 export default function NewsPage() {
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   const [loading, setLoading] = useState(true);
   const [customCategories, setCustomCategories] = useState<string[]>([]);
 
@@ -84,6 +105,16 @@ export default function NewsPage() {
   ];
 
   const [articles, setArticles] = useState<Article[]>(fallbackArticles);
+
+  const copyArticleLink = async (article: Article) => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/news`);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy link", article.title, err);
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -205,7 +236,8 @@ export default function NewsPage() {
                 {/* Article Image Container */}
                 <div className="relative h-48 w-full bg-zinc-100 overflow-hidden">
                   <Image
-                    src={article.image}
+                    src={articleImageSrc(article.image)}
+                    unoptimized={/^https?:/i.test(article.image)}
                     alt={article.title}
                     fill
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -299,7 +331,8 @@ export default function NewsPage() {
             {/* Modal Image Header */}
             <div className="relative h-64 sm:h-80 w-full bg-zinc-100 shrink-0">
               <Image
-                src={selectedArticle.image}
+                src={articleImageSrc(selectedArticle.image)}
+                unoptimized={/^https?:/i.test(selectedArticle.image)}
                 alt={selectedArticle.title}
                 fill
                 className="object-cover"
@@ -341,41 +374,51 @@ export default function NewsPage() {
               <div className="flex items-center gap-2">
                 <span className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">Share:</span>
                 <div className="flex gap-1.5">
-                  <button
-                    onClick={() => alert(`Sharing "${selectedArticle.title}" to Facebook`)}
+                  <a
+                    href={shareLinks(selectedArticle).facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="p-2 rounded-lg bg-white border border-zinc-200 text-zinc-600 hover:text-primary-pink hover:border-primary-pink transition-colors cursor-pointer"
                     aria-label="Share on Facebook"
+                    title="Share on Facebook"
                   >
                     <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
                       <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c4.56-.93 8-4.96 8-9.75z" />
                     </svg>
-                  </button>
-                  <button
-                    onClick={() => alert(`Sharing "${selectedArticle.title}" to X`)}
+                  </a>
+                  <a
+                    href={shareLinks(selectedArticle).x}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="p-2 rounded-lg bg-white border border-zinc-200 text-zinc-600 hover:text-primary-pink hover:border-primary-pink transition-colors cursor-pointer"
                     aria-label="Share on X"
+                    title="Share on X"
                   >
                     <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
                       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                     </svg>
-                  </button>
-                  <button
-                    onClick={() => alert(`Sharing "${selectedArticle.title}" to LinkedIn`)}
+                  </a>
+                  <a
+                    href={shareLinks(selectedArticle).linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="p-2 rounded-lg bg-white border border-zinc-200 text-zinc-600 hover:text-primary-pink hover:border-primary-pink transition-colors cursor-pointer"
                     aria-label="Share on LinkedIn"
+                    title="Share on LinkedIn"
                   >
                     <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
                       <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
                     </svg>
-                  </button>
+                  </a>
                   <button
-                    onClick={() => alert(`Sharing "${selectedArticle.title}" to YouTube`)}
-                    className="p-2 rounded-lg bg-white border border-zinc-200 text-zinc-600 hover:text-primary-pink hover:border-primary-pink transition-colors cursor-pointer"
-                    aria-label="Share on YouTube"
+                    type="button"
+                    onClick={() => copyArticleLink(selectedArticle)}
+                    className="p-2 rounded-lg bg-white border border-zinc-200 text-zinc-600 hover:text-primary-pink hover:border-primary-pink transition-colors cursor-pointer flex items-center gap-1.5"
+                    aria-label="Copy link"
+                    title="Copy link"
                   >
-                    <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
-                      <path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.518 3.545 12 3.545 12 3.545s-7.518 0-9.388.507a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11c1.87.507 9.388.507 9.388.507s7.518 0 9.388-.507a3.003 3.003 0 0 0 2.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-                    </svg>
+                    {linkCopied ? <Check className="h-4 w-4" /> : <LinkIcon className="h-4 w-4" />}
+                    {linkCopied && <span className="text-xs font-semibold">Copied!</span>}
                   </button>
                 </div>
               </div>

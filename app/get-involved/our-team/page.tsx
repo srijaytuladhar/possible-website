@@ -9,6 +9,7 @@ import {
   usBoardMembers,
   nepalBoardMembers,
   teamMembersData,
+  resolveTeamImage,
   TeamMember,
 } from "@/components/teamData";
 
@@ -277,7 +278,7 @@ function TeamPageContent() {
               id: m.id,
               name: m.name,
               role: m.role,
-              image: m.image,
+              image: resolveTeamImage(m.id, m.image),
               bio: m.bio,
               linkedin: m.linkedin || undefined,
             };

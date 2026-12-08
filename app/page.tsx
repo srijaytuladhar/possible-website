@@ -272,7 +272,7 @@ export default function Home() {
 
       {/* SECTION 7 — PARTNER WITH US */}
       {(!partnerSec || partnerSec.is_published !== false) && (
-        <section className="relative py-12 sm:py-16 px-6 sm:px-8 bg-zinc-100 border-y border-zinc-200/80 overflow-hidden">
+        <section id="partner-with-us" className="relative scroll-mt-24 py-12 sm:py-16 px-6 sm:px-8 bg-zinc-100 border-y border-zinc-200/80 overflow-hidden">
           <div className="absolute top-[10%] right-[-5%] w-[35rem] h-[35rem] rounded-full bg-radial from-secondary-blue/5 to-transparent blur-3xl -z-10 pointer-events-none" />
 
           <div className="mx-auto max-w-7xl flex flex-col items-center">
