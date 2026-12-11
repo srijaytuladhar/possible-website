@@ -746,7 +746,7 @@ export class TeamListComponent implements OnInit {
     // The modal may be closed or reopened for another member before the upload finishes
     const form = this.formData;
     this.uploadingPhoto = true;
-    this.apiService.uploadTeamPhoto(file).subscribe({
+    this.apiService.uploadImage(file).subscribe({
       next: (res) => {
         if (this.formData !== form) return;
         this.uploadingPhoto = false;

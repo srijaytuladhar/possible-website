@@ -118,7 +118,8 @@ export class ApiService {
     return this.http.delete<{ success: boolean; id: string }>(`${this.baseUrl}/team/${id}`);
   }
 
-  uploadTeamPhoto(file: File): Observable<{ success: boolean; url: string }> {
+  /** Team headshots and solution covers: any image under 1 MB, returned as a path on the website */
+  uploadImage(file: File): Observable<{ success: boolean; url: string }> {
     const formData = new FormData();
     formData.append('file', file);
     return this.http.post<{ success: boolean; url: string }>(`${this.baseUrl}/team/photo`, formData);

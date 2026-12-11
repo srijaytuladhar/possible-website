@@ -3,6 +3,13 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { SolutionProject, SolutionSection, SolutionPublication } from '../../core/models';
+import { environment } from '../../../environments/environment';
+
+const MAX_IMAGE_BYTES = 1024 * 1024;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+
+/** The website that serves paths such as /baby.jpg; the admin portal has its own origin */
+const SITE_ORIGIN = environment.apiUrl.replace(/\/api\/?$/, '');
 
 @Component({
   selector: 'app-solutions-list',
@@ -227,7 +234,7 @@ import { SolutionProject, SolutionSection, SolutionPublication } from '../../cor
 
               <div class="form-group">
                 <label class="form-label">Learn More links</label>
-                <div class="row" *ngFor="let pub of publications; let i = index">
+                <div class="row pub-row" *ngFor="let pub of publications; let i = index">
                   <input type="text" class="form-input" [name]="'pub_title_' + i" [(ngModel)]="pub.title" placeholder="Publication title" />
                   <input type="text" class="form-input" [name]="'pub_link_' + i" [(ngModel)]="pub.link" placeholder="https://..." />
                   <button type="button" class="btn btn-sm btn-secondary" (click)="publications.splice(i, 1)">Remove</button>
@@ -243,20 +250,52 @@ import { SolutionProject, SolutionSection, SolutionPublication } from '../../cor
               </div>
 
               <div class="form-group">
-                <label class="form-label">Cover Image URL</label>
-                <input
-                  type="text"
-                  class="form-input"
-                  name="image_url"
-                  [(ngModel)]="formData.image_url"
-                  placeholder="/baby.jpg or https://..."
-                />
+                <label class="form-label">Cover Image</label>
+                <div class="image-row">
+                  <div class="image-preview">
+                    <img
+                      *ngIf="formData.image_url && !previewFailed"
+                      [src]="imageSrc(formData.image_url)"
+                      alt="Cover image preview"
+                      (error)="previewFailed = true"
+                    />
+                    <span *ngIf="!formData.image_url || previewFailed">No image</span>
+                  </div>
+                  <div class="image-fields">
+                    <input
+                      type="text"
+                      class="form-input"
+                      name="image_url"
+                      aria-label="Cover image URL"
+                      [(ngModel)]="formData.image_url"
+                      (ngModelChange)="onImageChange()"
+                      placeholder="/baby.jpg or https://..."
+                    />
+                    <div class="image-actions">
+                      <label class="btn btn-sm btn-secondary">
+                        <span *ngIf="!uploadingImage">Upload from device</span>
+                        <span *ngIf="uploadingImage">Uploading...</span>
+                        <input
+                          type="file"
+                          class="file-input"
+                          [accept]="imageTypes"
+                          [disabled]="uploadingImage"
+                          (change)="onImageSelected($event)"
+                        />
+                      </label>
+                      <span class="image-hint">JPG, PNG, WEBP or GIF, under 1 MB</span>
+                    </div>
+                  </div>
+                </div>
+                <p *ngIf="imageError || previewFailed" class="image-error" role="alert">
+                  {{ imageError || 'This link does not load a picture.' }}
+                </p>
               </div>
             </div>
 
             <div class="modal-footer">
               <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
-              <button type="submit" class="btn btn-primary" [disabled]="saving">
+              <button type="submit" class="btn btn-primary" [disabled]="saving || uploadingImage">
                 <span *ngIf="saving" class="spinner"></span>
                 <span *ngIf="!saving">{{ editingId ? 'Save Changes' : 'Create Project' }}</span>
               </button>
@@ -374,7 +413,8 @@ import { SolutionProject, SolutionSection, SolutionPublication } from '../../cor
     .page-title { font-size: 1.75rem; font-weight: 700; color: var(--text-main); }
     .page-subtitle { color: var(--text-muted); font-size: 0.875rem; margin-top: 0.25rem; }
 
-    .toast-banner { padding: 0.75rem 1.25rem; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; font-size: 0.875rem; font-weight: 500; }
+    /* Fixed above the modal backdrop, so form errors are visible while a modal is open */
+    .toast-banner { position: fixed; top: 1rem; left: 50%; transform: translateX(-50%); z-index: 1100; width: max-content; max-width: calc(100% - 2rem); box-shadow: var(--shadow-lg); gap: 1rem; padding: 0.75rem 1.25rem; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; font-size: 0.875rem; font-weight: 500; }
     .toast-banner.success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
     .toast-banner.error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
     .toast-close { background: none; border: none; font-size: 1.25rem; cursor: pointer; color: inherit; }
@@ -385,7 +425,7 @@ import { SolutionProject, SolutionSection, SolutionPublication } from '../../cor
     .stage-pill:hover { background: #e2e8f0; }
     .stage-pill.active { background: var(--text-main); border-color: var(--text-main); color: white; }
 
-    .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.25rem; }
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 1.25rem; }
     .project-card { padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; }
 
     .project-header { display: flex; align-items: center; gap: 0.5rem; }
@@ -404,13 +444,47 @@ import { SolutionProject, SolutionSection, SolutionPublication } from '../../cor
     .icon-btn.edit:hover { background: #eff6ff; color: #2563eb; }
     .icon-btn.delete:hover { background: #fef2f2; color: #dc2626; }
 
+    /* Header and footer stay put; only the body scrolls */
+    .modal-content { overflow: hidden; }
+    .modal-content form { display: flex; flex-direction: column; min-height: 0; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--surface-border); }
+    .modal-header h3 { font-size: 1.125rem; font-weight: 700; color: var(--text-main); }
+    .close-btn { background: none; border: none; font-size: 1.5rem; line-height: 1; color: var(--text-muted); cursor: pointer; }
+    .modal-body { padding: 1.5rem; min-height: 0; overflow-y: auto; }
+    .modal-footer { display: flex; justify-content: flex-end; flex-shrink: 0; gap: 0.75rem; padding: 1rem 1.5rem; border-top: 1px solid var(--surface-border); background: #f8fafc; }
     .sm-modal { max-width: 440px; }
 
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+
+    .form-textarea { resize: vertical; }
     .form-hint { font-size: 0.75rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 0.75rem; }
     .section-box { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.875rem; }
     .row { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.25rem; }
+    .image-row { display: flex; align-items: flex-start; gap: 1rem; }
+    .image-preview { width: 128px; aspect-ratio: 16 / 9; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid var(--surface-border); border-radius: var(--radius-sm); background: #f8fafc; font-size: 0.75rem; color: var(--text-subtle); }
+    .image-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .image-fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+    .image-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .image-actions .btn:focus-within { outline: 2px solid var(--secondary-blue); outline-offset: 2px; }
+    /* Hidden from view but still reachable by keyboard; the label is the visible button */
+    .file-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .image-hint { font-size: 0.75rem; color: var(--text-muted); }
+    .image-error { font-size: 0.75rem; color: #991b1b; }
+
+    .row .form-input { flex: 1; min-width: 0; }
     .heading-input { font-weight: 700; }
     .add-btn { align-self: flex-start; margin-bottom: 1rem; }
+
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: minmax(0, 1fr); }
+      .modal-header, .modal-body, .modal-footer { padding-left: 1rem; padding-right: 1rem; }
+      .image-row { flex-direction: column; align-items: stretch; }
+      .image-preview { width: 100%; }
+      /* A link's title and address each get their own line */
+      .pub-row { flex-wrap: wrap; margin-bottom: 0.875rem; }
+      .pub-row .form-input { flex-basis: 100%; }
+      .pub-row .btn { margin-left: auto; }
+    }
 
     .spinner { width: 1rem; height: 1rem; border: 2px solid rgba(255, 255, 255, 0.4); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -459,6 +533,12 @@ export class SolutionsListComponent implements OnInit {
   };
 
   itemToDelete: SolutionProject | null = null;
+
+  // Cover image field state
+  readonly imageTypes = IMAGE_TYPES.join(',');
+  uploadingImage = false;
+  imageError = '';
+  previewFailed = false;
 
   /** The four subsections every project starts with */
   private readonly defaultHeadings = ['Problem', 'Our Solution', 'Impact', 'What’s Next'];
@@ -672,6 +752,7 @@ export class SolutionsListComponent implements OnInit {
     };
     this.sections = this.defaultHeadings.map(heading => ({ heading, body: '' }));
     this.publications = [];
+    this.resetImageState();
     this.isModalOpen = true;
   }
 
@@ -683,7 +764,62 @@ export class SolutionsListComponent implements OnInit {
       ? p.sections_json.map(section => ({ ...section }))
       : this.defaultHeadings.map(heading => ({ heading, body: '' }));
     this.publications = (p.publications_json || []).map(pub => ({ ...pub }));
+    this.resetImageState();
     this.isModalOpen = true;
+  }
+
+  imageSrc(image?: string): string {
+    const value = image?.trim() ?? '';
+    if (!value || /^(https?:|data:|\/\/)/i.test(value)) return value;
+    return `${SITE_ORIGIN}/${value.replace(/^\//, '')}`;
+  }
+
+  onImageChange() {
+    this.previewFailed = false;
+    this.imageError = '';
+  }
+
+  onImageSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = ''; // so the same file can be picked again
+    if (!file) return;
+
+    this.imageError = '';
+    if (!IMAGE_TYPES.includes(file.type)) {
+      this.imageError = 'Choose a JPG, PNG, WEBP or GIF image.';
+      return;
+    }
+    if (file.size >= MAX_IMAGE_BYTES) {
+      const sizeInMb = (file.size / MAX_IMAGE_BYTES).toFixed(2);
+      this.imageError = `This image is ${sizeInMb} MB. Choose one under 1 MB.`;
+      return;
+    }
+
+    // The modal may be closed or reopened for another project before the upload finishes
+    const form = this.formData;
+    this.uploadingImage = true;
+    this.apiService.uploadImage(file).subscribe({
+      next: (res) => {
+        if (this.formData !== form) return;
+        this.uploadingImage = false;
+        this.onImageChange();
+        form.image_url = res.url;
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        if (this.formData !== form) return;
+        this.uploadingImage = false;
+        this.imageError = err.error?.error || 'Image upload failed';
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private resetImageState() {
+    this.uploadingImage = false;
+    this.imageError = '';
+    this.previewFailed = false;
   }
 
   isTestStage(stageId?: string): boolean {
@@ -696,6 +832,9 @@ export class SolutionsListComponent implements OnInit {
   }
 
   saveSolution() {
+    // Pressing Enter submits even while the button is disabled for an upload
+    if (this.uploadingImage) return;
+
     const sections = this.sections.filter(section => section.body.trim());
     if (!this.formData.title || !this.formData.stage_id || (!sections.length && !this.formData.description)) {
       this.showToast('Title, stage, and at least one section are required', 'error');
@@ -729,10 +868,12 @@ export class SolutionsListComponent implements OnInit {
             this.closeModal();
             this.loadSolutions();
           }
+          this.cdr.markForCheck();
         },
         error: (err) => {
           this.saving = false;
           this.showToast(err.error?.error || 'Failed to update project', 'error');
+          this.cdr.markForCheck();
         }
       });
     } else {
@@ -744,10 +885,12 @@ export class SolutionsListComponent implements OnInit {
             this.closeModal();
             this.loadSolutions();
           }
+          this.cdr.markForCheck();
         },
         error: (err) => {
           this.saving = false;
           this.showToast(err.error?.error || 'Failed to create project', 'error');
+          this.cdr.markForCheck();
         }
       });
     }

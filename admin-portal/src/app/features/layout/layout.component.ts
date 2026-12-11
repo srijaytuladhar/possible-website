@@ -13,6 +13,9 @@ import { HasPermissionDirective } from '../../core/directives/has-permission.dir
   imports: [CommonModule, RouterModule, HasPermissionDirective],
   template: `
     <div class="layout-wrapper">
+      <!-- Tapping outside the open menu closes it on small screens -->
+      <div *ngIf="mobileSidebarOpen" class="sidebar-scrim" (click)="mobileSidebarOpen = false"></div>
+
       <!-- Sidebar -->
       <aside class="sidebar" [class.mobile-open]="mobileSidebarOpen">
         <!-- Sidebar Brand -->
@@ -26,7 +29,7 @@ import { HasPermissionDirective } from '../../core/directives/has-permission.dir
         </div>
 
         <!-- Navigation Menu -->
-        <nav class="sidebar-nav">
+        <nav class="sidebar-nav" (click)="mobileSidebarOpen = false">
           <div class="nav-section-title">MAIN</div>
           <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
             <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -150,7 +153,7 @@ import { HasPermissionDirective } from '../../core/directives/has-permission.dir
         <!-- Top Navigation Bar -->
         <header class="topbar">
           <div class="topbar-left">
-            <button class="mobile-menu-btn" (click)="toggleMobileSidebar()">
+            <button class="mobile-menu-btn" (click)="toggleMobileSidebar()" aria-label="Open menu">
               <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
@@ -172,7 +175,7 @@ import { HasPermissionDirective } from '../../core/directives/has-permission.dir
             </div>
 
             <!-- View live site button -->
-            <a href="http://localhost:3000" target="_blank" class="live-site-link">
+            <a href="http://localhost:3000" target="_blank" class="live-site-link" title="View Public Website" aria-label="View Public Website">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
               </svg>
@@ -561,8 +564,57 @@ import { HasPermissionDirective } from '../../core/directives/has-permission.dir
       margin: 0 auto;
     }
 
+    .sidebar-scrim {
+      display: none;
+    }
+
+    /* The top bar's text stays on one line; the breadcrumb and long names give way first */
+    .topbar,
+    .topbar-left {
+      gap: 1rem;
+    }
+
+    .topbar-left,
+    .breadcrumbs,
+    .active-crumb {
+      min-width: 0;
+    }
+
+    .breadcrumbs,
+    .live-site-link,
+    .readonly-pill,
+    .user-info {
+      white-space: nowrap;
+    }
+
+    .active-crumb,
+    .user-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-crumb,
+    .topbar-right {
+      flex-shrink: 0;
+    }
+
+    .breadcrumbs {
+      overflow: hidden;
+    }
+
+    .user-name {
+      max-width: 12rem;
+    }
 
     @media (max-width: 900px) {
+      .sidebar-scrim {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.5);
+        z-index: 45;
+      }
+
       .sidebar {
         position: fixed;
         left: 0;
@@ -581,6 +633,36 @@ import { HasPermissionDirective } from '../../core/directives/has-permission.dir
 
       .page-container {
         padding: 1.25rem;
+      }
+    }
+
+    /* Narrow windows: drop the breadcrumb; the read-only pill also needs the link as an icon */
+    @media (max-width: 1100px) {
+      .breadcrumbs,
+      .readonly-pill ~ .live-site-link span {
+        display: none;
+      }
+    }
+
+    /* Phones: keep the top bar to icons and the avatar so it never widens the page */
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 0 1rem;
+      }
+
+      /* The read-only banner below the bar already says what the pill says */
+      .user-info,
+      .readonly-pill,
+      .live-site-link span {
+        display: none;
+      }
+
+      .topbar-right {
+        gap: 0.75rem;
+      }
+
+      .user-profile-menu {
+        padding-left: 0.75rem;
       }
     }
   `]
