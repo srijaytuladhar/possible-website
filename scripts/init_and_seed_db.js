@@ -198,7 +198,7 @@ async function run() {
     console.log('[DB] Standard Admin user seeded (staff_admin / Nepal@123#).');
 
     // Seed Team Members
-    const { usBoardMembers, nepalBoardMembers, teamMembersData } = require('../components/teamData.js');
+    const { usBoardMembers, nepalBoardMembers, teamMembersData } = require('./teamData.js');
     
     let sort = 1;
     for (const m of usBoardMembers) {

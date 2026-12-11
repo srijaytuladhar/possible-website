@@ -10,6 +10,7 @@ import {
   nepalBoardMembers,
   teamMembersData,
   resolveTeamImage,
+  canOptimizeImage,
   TeamMember,
 } from "@/components/teamData";
 
@@ -76,6 +77,7 @@ function TeamCard({
             src={member.image}
             alt={member.name}
             fill
+            unoptimized={!canOptimizeImage(member.image)}
             className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             onError={() => setImgError(true)}
@@ -172,6 +174,7 @@ function MemberBioModal({
                   src={member.image}
                   alt={member.name}
                   fill
+                  unoptimized={!canOptimizeImage(member.image)}
                   className="object-cover object-top"
                   onError={() => setImgError(true)}
                 />
@@ -417,6 +420,7 @@ function TeamPageContent() {
       </div>
 
       <MemberBioModal
+        key={selectedMember?.id}
         member={selectedMember}
         themeColor={activeColor}
         onClose={() => setSelectedMember(null)}

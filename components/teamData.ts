@@ -427,8 +427,20 @@ export const allTeamMembers: TeamMember[] = [
  * database row still points at one, use the local photo of the same member instead.
  */
 export function resolveTeamImage(id: string, image?: string | null): string {
-  const value = image?.trim() ?? "";
+  const raw = image?.trim() ?? "";
+  // next/image rejects a relative path without a leading slash
+  const value = raw && !/^(\/|https?:|data:)/i.test(raw) ? `/${raw}` : raw;
   if (value && !/^https?:\/\/(www\.)?possiblehealth\.org\/wp-content\//i.test(value)) return value;
   const local = allTeamMembers.find((m) => m.id === id)?.image;
   return local && !/^https?:/i.test(local) ? local : value;
+}
+
+/**
+ * next/image can only optimize local files and the hosts listed in next.config.ts. Admins can paste a
+ * photo link from any site (LinkedIn, for example), so those are loaded directly.
+ */
+export function canOptimizeImage(src: string): boolean {
+  if (src.startsWith("//")) return false;
+  if (src.startsWith("/")) return !src.includes("?");
+  return /^https:\/\/(possiblehealth\.org|images\.unsplash\.com)\//.test(src);
 }

@@ -4,7 +4,7 @@ import { useState, useEffect, use } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, User, Share2, Check, Loader2 } from "lucide-react";
-import { allTeamMembers, resolveTeamImage, TeamMember } from "@/components/teamData";
+import { allTeamMembers, resolveTeamImage, canOptimizeImage, TeamMember } from "@/components/teamData";
 
 function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -128,6 +128,7 @@ export default function TeamMemberDetailPage({
                 src={member.image}
                 alt={member.name}
                 fill
+                unoptimized={!canOptimizeImage(member.image)}
                 className="object-cover object-top"
                 priority
               />

@@ -118,6 +118,12 @@ export class ApiService {
     return this.http.delete<{ success: boolean; id: string }>(`${this.baseUrl}/team/${id}`);
   }
 
+  uploadTeamPhoto(file: File): Observable<{ success: boolean; url: string }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<{ success: boolean; url: string }>(`${this.baseUrl}/team/photo`, formData);
+  }
+
   reorderTeamMembers(items: { id: string; sort_order: number }[]): Observable<{ success: boolean; message: string }> {
     return this.http.post<{ success: boolean; message: string }>(`${this.baseUrl}/team/reorder`, { items });
   }

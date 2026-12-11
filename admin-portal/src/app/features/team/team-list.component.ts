@@ -3,6 +3,13 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { TeamMember } from '../../core/models';
+import { environment } from '../../../environments/environment';
+
+const MAX_PHOTO_BYTES = 1024 * 1024;
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+
+/** The website that serves paths such as /team/photo.jpg; the admin portal has its own origin */
+const SITE_ORIGIN = environment.apiUrl.replace(/\/api\/?$/, '');
 
 @Component({
   selector: 'app-team-list',
@@ -124,7 +131,7 @@ import { TeamMember } from '../../core/models';
                 </td>
                 <td>
                   <div class="avatar-wrap">
-                    <img [src]="m.image" [alt]="m.name" class="avatar-img" (error)="onAvatarError($event)" />
+                    <img [src]="imageSrc(m.image)" [alt]="m.name" class="avatar-img" (error)="onAvatarError($event)" />
                   </div>
                 </td>
                 <td>
@@ -241,13 +248,50 @@ import { TeamMember } from '../../core/models';
 
               <div class="form-group">
                 <label class="form-label">Photo / Headshot URL</label>
-                <input
-                  type="text"
-                  class="form-input"
-                  name="image"
-                  [(ngModel)]="formData.image"
-                  placeholder="https://... or /team/photo.jpg"
-                />
+                <div class="photo-row">
+                  <div class="photo-preview">
+                    <img
+                      *ngIf="formData.image && !previewFailed"
+                      [src]="imageSrc(formData.image)"
+                      alt="Photo preview"
+                      class="avatar-img"
+                      (error)="previewFailed = true"
+                    />
+                    <span *ngIf="!formData.image || previewFailed">No photo</span>
+                  </div>
+
+                  <div class="photo-fields">
+                    <input
+                      type="text"
+                      class="form-input"
+                      name="image"
+                      [(ngModel)]="formData.image"
+                      (ngModelChange)="onImageChange()"
+                      placeholder="https://... or /team/photo.jpg"
+                    />
+                    <div class="photo-actions">
+                      <label class="btn btn-secondary">
+                        <span *ngIf="!uploadingPhoto">Upload from device</span>
+                        <span *ngIf="uploadingPhoto">Uploading...</span>
+                        <input
+                          type="file"
+                          class="visually-hidden"
+                          [accept]="photoTypes"
+                          [disabled]="uploadingPhoto"
+                          (change)="onPhotoSelected($event)"
+                        />
+                      </label>
+                      <span class="photo-hint">JPG, PNG, WEBP or GIF, under 1 MB</span>
+                    </div>
+                  </div>
+                </div>
+
+                <p *ngIf="photoError || imageProblem" class="photo-message error" role="alert">
+                  {{ photoError || imageProblem }}
+                </p>
+                <p *ngIf="isLinkedInImage" class="photo-message">
+                  LinkedIn picture links expire after a while. Upload the photo from your device to keep it.
+                </p>
               </div>
 
               <div class="form-group">
@@ -264,7 +308,7 @@ import { TeamMember } from '../../core/models';
 
             <div class="modal-footer">
               <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
-              <button type="submit" class="btn btn-primary" [disabled]="saving">
+              <button type="submit" class="btn btn-primary" [disabled]="saving || uploadingPhoto">
                 <span *ngIf="saving" class="spinner"></span>
                 <span *ngIf="!saving">{{ editingId ? 'Save Changes' : 'Add Member' }}</span>
               </button>
@@ -502,6 +546,30 @@ import { TeamMember } from '../../core/models';
 
     .empty-state { text-align: center; padding: 3rem !important; color: var(--text-muted); }
 
+    .photo-row { display: flex; align-items: flex-start; gap: 1rem; }
+    .photo-preview {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+    }
+    .photo-fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+    .photo-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .photo-actions .btn { cursor: pointer; }
+    .photo-actions .btn:focus-within { outline: 2px solid var(--secondary-blue); outline-offset: 2px; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+    .photo-hint, .photo-message { font-size: 0.75rem; color: var(--text-muted); }
+    .photo-message { margin-top: 0.5rem; }
+    .photo-message.error { color: #991b1b; }
+
     .modal-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--surface-border); display: flex; align-items: center; justify-content: space-between; }
     .modal-header h3 { font-size: 1.125rem; font-weight: 700; color: var(--text-main); }
     .close-btn { background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; }
@@ -550,6 +618,12 @@ export class TeamListComponent implements OnInit {
   };
 
   memberToDelete: TeamMember | null = null;
+
+  // Photo field state
+  readonly photoTypes = PHOTO_TYPES.join(',');
+  uploadingPhoto = false;
+  photoError = '';
+  previewFailed = false;
 
   // Drag and drop state
   draggedIndex: number | null = null;
@@ -609,12 +683,14 @@ export class TeamListComponent implements OnInit {
       bio: '',
       linkedin: ''
     };
+    this.resetPhotoState();
     this.isModalOpen = true;
   }
 
   openEditModal(m: TeamMember) {
     this.editingId = m.id;
     this.formData = { ...m };
+    this.resetPhotoState();
     this.isModalOpen = true;
   }
 
@@ -623,11 +699,82 @@ export class TeamListComponent implements OnInit {
     this.editingId = null;
   }
 
+  imageSrc(image?: string): string {
+    const value = image?.trim() ?? '';
+    if (!value || /^(https?:|data:|\/\/)/i.test(value)) return value;
+    return `${SITE_ORIGIN}/${value.replace(/^\//, '')}`;
+  }
+
+  /** Set when the field holds a LinkedIn web page rather than a picture */
+  get isLinkedInPage(): boolean {
+    return /^(https?:\/\/)?([a-z]+\.)?linkedin\.com\//i.test(this.formData.image?.trim() ?? '');
+  }
+
+  get isLinkedInImage(): boolean {
+    return /\/\/[^/]*\.licdn\.com\//i.test(this.formData.image ?? '');
+  }
+
+  get imageProblem(): string {
+    if (this.isLinkedInPage) {
+      return 'This is a LinkedIn page, not a picture. Save the photo to your device and upload it here.';
+    }
+    return this.previewFailed ? 'This link does not load a picture.' : '';
+  }
+
+  onImageChange() {
+    this.previewFailed = false;
+    this.photoError = '';
+  }
+
+  onPhotoSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = ''; // so the same file can be picked again
+    if (!file) return;
+
+    this.photoError = '';
+    if (!PHOTO_TYPES.includes(file.type)) {
+      this.photoError = 'Choose a JPG, PNG, WEBP or GIF image.';
+      return;
+    }
+    if (file.size >= MAX_PHOTO_BYTES) {
+      const sizeInMb = (file.size / MAX_PHOTO_BYTES).toFixed(2);
+      this.photoError = `This image is ${sizeInMb} MB. Choose one under 1 MB.`;
+      return;
+    }
+
+    // The modal may be closed or reopened for another member before the upload finishes
+    const form = this.formData;
+    this.uploadingPhoto = true;
+    this.apiService.uploadTeamPhoto(file).subscribe({
+      next: (res) => {
+        if (this.formData !== form) return;
+        this.uploadingPhoto = false;
+        this.onImageChange();
+        form.image = res.url;
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        if (this.formData !== form) return;
+        this.uploadingPhoto = false;
+        this.photoError = err.error?.error || 'Image upload failed';
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private resetPhotoState() {
+    this.uploadingPhoto = false;
+    this.photoError = '';
+    this.previewFailed = false;
+  }
+
   saveMember() {
     if (!this.formData.name || !this.formData.role || !this.formData.category) {
       this.showToast('Name, role and category are required', 'error');
       return;
     }
+    if (this.uploadingPhoto || this.isLinkedInPage) return;
 
     this.saving = true;
 
@@ -779,6 +926,7 @@ export class TeamListComponent implements OnInit {
   showToast(msg: string, type: 'success' | 'error' = 'success') {
     this.toastMessage = msg;
     this.toastType = type;
-    setTimeout(() => { this.toastMessage = ''; }, 4000);
+    this.cdr.markForCheck();
+    setTimeout(() => { this.toastMessage = ''; this.cdr.markForCheck(); }, 4000);
   }
 }
