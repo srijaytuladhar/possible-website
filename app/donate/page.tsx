@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Heart,
   Landmark,
@@ -13,11 +15,26 @@ import {
 } from "lucide-react";
 
 export default function DonatePage() {
+  // useSearchParams needs a Suspense boundary for static prerendering.
+  return (
+    <Suspense fallback={null}>
+      <DonatePageContent />
+    </Suspense>
+  );
+}
+
+function DonatePageContent() {
+  const searchParams = useSearchParams();
+  const checkoutStatus = searchParams.get("status");
+  const paymentSuccess = checkoutStatus === "success";
+  const paymentCancelled = checkoutStatus === "cancelled";
+
   const [frequency, setFrequency] = useState<"one-time" | "monthly" | "annual">("monthly");
   const [selectedAmount, setSelectedAmount] = useState<number | string>(100);
   const [customAmount, setCustomAmount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"card" | "bank">("card");
-  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   const [donorInfo, setDonorInfo] = useState({
@@ -147,10 +164,41 @@ export default function DonatePage() {
     setCustomAmount("");
   };
 
-  const handleDonateSubmit = (e: React.FormEvent) => {
+  const handleDonateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (donorInfo.firstName && donorInfo.lastName && donorInfo.email) {
-      setSubmitted(true);
+    if (!donorInfo.firstName || !donorInfo.lastName || !donorInfo.email) return;
+
+    const amount = selectedAmount === "custom" ? Number(customAmount) : Number(selectedAmount);
+    if (!amount || amount < 1) {
+      setError("Please enter a donation amount of at least $1.");
+      return;
+    }
+
+    setError("");
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/donations/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firstName: donorInfo.firstName,
+          lastName: donorInfo.lastName,
+          email: donorInfo.email,
+          amount,
+          frequency,
+          paymentMethod,
+          hearAbout: donorInfo.hearAbout === "Other" ? donorInfo.hearAboutOther || "Other" : donorInfo.hearAbout,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || "Unable to start checkout.");
+      }
+      // Hand off to Stripe's hosted checkout page.
+      window.location.href = data.url;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setSubmitting(false);
     }
   };
 
@@ -225,31 +273,33 @@ export default function DonatePage() {
 
         {/* Donation Interactive Form Widget */}
         <div className="lg:col-span-7 bg-zinc-50 border border-zinc-100 rounded-2xl p-8 shadow-sm">
-          {submitted ? (
+          {paymentSuccess ? (
             <div className="p-8 bg-emerald-50 border border-emerald-100 rounded-xl text-center space-y-5 animate-in fade-in duration-300">
               <div className="p-3 bg-white text-emerald-600 rounded-full w-fit mx-auto shadow-sm">
                 <CheckCircle2 className="h-8 w-8" />
               </div>
               <h3 className="h3-card text-emerald-950 font-semibold">Thank You for Your Generosity!</h3>
               <p className="text-[14px] text-emerald-800 leading-relaxed font-light">
-                Your donation of <strong>${activeAmount} {frequencyLabel}</strong> has been simulated successfully. In a production environment, this would process securely via our payment gateway.
+                Your donation was received successfully. Your support helps us build and scale
+                health solutions in Nepal.
               </p>
               <p className="text-[13px] text-emerald-700/80 font-light">
-                A receipt will be sent to <strong>{donorInfo.email}</strong>.
+                A receipt has been emailed to you by our payment provider, Stripe.
               </p>
-              <button
-                onClick={() => {
-                  setSubmitted(false);
-                  setSelectedAmount(100);
-                  setCustomAmount("");
-                }}
+              <Link
+                href="/donate"
                 className="inline-block bg-white border border-emerald-250 hover:bg-emerald-100/50 px-6 py-2.5 rounded-full text-[13px] font-semibold text-emerald-800 transition-colors cursor-pointer"
               >
                 Make Another Donation
-              </button>
+              </Link>
             </div>
           ) : (
             <form onSubmit={handleDonateSubmit} className="space-y-6">
+              {paymentCancelled && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900">
+                  Your payment was cancelled and you have not been charged. You can try again below.
+                </div>
+              )}
               {/* Frequency Selector Toolbar with Email Link Tab */}
               <div className="flex flex-wrap items-center gap-2 p-1 bg-zinc-200/60 rounded-xl w-fit">
                 <button
@@ -454,11 +504,19 @@ export default function DonatePage() {
               </div>
 
               {/* Submit Button */}
+              {error && (
+                <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-800">
+                  {error}
+                </div>
+              )}
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary-pink px-6 py-4 font-equip font-semibold text-[15px] text-white shadow-lg shadow-primary-pink/20 hover:bg-primary-pink/90 hover:shadow-primary-pink/30 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
+                disabled={submitting}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary-pink px-6 py-4 font-equip font-semibold text-[15px] text-white shadow-lg shadow-primary-pink/20 hover:bg-primary-pink/90 hover:shadow-primary-pink/30 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0"
               >
-                <span>Donate ${activeAmount} {frequencyLabel}</span>
+                <span>
+                  {submitting ? "Redirecting to secure checkout…" : `Donate $${activeAmount} ${frequencyLabel}`}
+                </span>
                 <ChevronRight className="h-4 w-4" />
               </button>
             </form>
