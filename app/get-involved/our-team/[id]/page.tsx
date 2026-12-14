@@ -20,15 +20,17 @@ export default function TeamMemberDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const resolvedParams = use(params);
-  const initialLocal = allTeamMembers.find((m) => m.id === resolvedParams.id) || null;
-  const [member, setMember] = useState<TeamMember | null>(initialLocal);
-  const [loading, setLoading] = useState<boolean>(!initialLocal);
+  const [member, setMember] = useState<TeamMember | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let mounted = true;
     fetch(`/api/team/${resolvedParams.id}`)
-      .then((r) => r.json())
+      .then((r) => {
+        if (r.status >= 500) throw new Error(`Server error ${r.status}`);
+        return r.json();
+      })
       .then((data) => {
         if (mounted && data.success && data.member) {
           setMember({
@@ -43,6 +45,7 @@ export default function TeamMemberDetailPage({
       })
       .catch((err) => {
         console.warn('Could not fetch dynamic team member detail:', err);
+        if (mounted) setMember(allTeamMembers.find((m) => m.id === resolvedParams.id) || null);
       })
       .finally(() => {
         if (mounted) setLoading(false);

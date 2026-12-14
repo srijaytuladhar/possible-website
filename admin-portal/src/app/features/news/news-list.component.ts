@@ -2,7 +2,10 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
+import { siteImageSrc, shrinkImage } from '../../core/utils/image';
 import { Article } from '../../core/models';
+
+const MAX_UPLOAD_BYTES = 1024 * 1024;
 
 @Component({
   selector: 'app-news-list',
@@ -85,7 +88,7 @@ import { Article } from '../../core/models';
               <tr *ngFor="let article of articles">
                 <td>
                   <div class="thumb-wrap">
-                    <img [src]="article.image_url" [alt]="article.title" class="table-thumb" (error)="onThumbError($event)" />
+                    <img [src]="imageSrc(article.image_url)" [alt]="article.title" class="table-thumb" (error)="onThumbError($event)" />
                   </div>
                 </td>
                 <td>
@@ -224,14 +227,28 @@ import { Article } from '../../core/models';
                 </div>
 
                 <div class="form-group">
-                  <label class="form-label">Featured Image URL</label>
+                  <label class="form-label">Featured Image</label>
                   <input
                     type="text"
                     class="form-input"
                     name="image_url"
                     [(ngModel)]="formData.image_url"
-                    placeholder="https://images.unsplash.com/photo-..."
+                    placeholder="Paste a link, or upload below"
                   />
+                  <div class="upload-row">
+                    <img *ngIf="formData.image_url" [src]="imageSrc(formData.image_url)" alt="Image preview" class="upload-preview" />
+                    <label class="btn btn-secondary upload-btn">
+                      <span>{{ uploadingImage ? 'Uploading...' : 'Upload from device' }}</span>
+                      <input
+                        type="file"
+                        class="visually-hidden"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        [disabled]="uploadingImage"
+                        (change)="onImageSelected($event)"
+                      />
+                    </label>
+                  </div>
+                  <p *ngIf="imageError" class="upload-error" role="alert">{{ imageError }}</p>
                 </div>
               </div>
 
@@ -653,6 +670,13 @@ import { Article } from '../../core/models';
       gap: 1rem;
     }
 
+    .upload-row { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem; }
+    .upload-preview { width: 64px; height: 44px; object-fit: cover; border-radius: 6px; }
+    .upload-btn { cursor: pointer; }
+    .upload-btn:focus-within { outline: 2px solid var(--secondary-blue); outline-offset: 2px; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+    .upload-error { margin-top: 0.5rem; font-size: 0.75rem; color: #991b1b; }
+
     .form-checkbox-row {
       margin-top: 0.5rem;
     }
@@ -717,6 +741,11 @@ export class NewsListComponent implements OnInit {
     read_time: '4 min read',
     is_published: true
   };
+
+  // Image upload state
+  readonly imageSrc = siteImageSrc;
+  uploadingImage = false;
+  imageError = '';
 
   // Delete State
   articleToDelete: Article | null = null;
@@ -899,7 +928,51 @@ export class NewsListComponent implements OnInit {
     this.loadArticles();
   }
 
+  async onImageSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = ''; // so the same file can be picked again
+    if (!file) return;
+
+    // The modal may be closed or reopened for another article before the upload finishes
+    const form = this.formData;
+    const fail = (message: string) => {
+      if (this.formData !== form) return;
+      this.uploadingImage = false;
+      this.imageError = message;
+      this.cdr.markForCheck();
+    };
+
+    this.imageError = '';
+    this.uploadingImage = true;
+    this.cdr.markForCheck();
+
+    let image: File;
+    try {
+      image = await shrinkImage(file, MAX_UPLOAD_BYTES);
+    } catch {
+      fail('This file could not be used. Choose a JPG, PNG, WEBP or GIF image.');
+      return;
+    }
+
+    this.apiService.uploadImage(image).subscribe({
+      next: (res) => {
+        if (this.formData !== form) return;
+        this.uploadingImage = false;
+        form.image_url = res.url;
+        this.cdr.markForCheck();
+      },
+      error: (err) => fail(err.error?.error || 'Image upload failed')
+    });
+  }
+
+  private resetUploadState() {
+    this.uploadingImage = false;
+    this.imageError = '';
+  }
+
   openCreateModal() {
+    this.resetUploadState();
     this.editingArticleId = null;
     this.formData = {
       title: '',
@@ -915,6 +988,7 @@ export class NewsListComponent implements OnInit {
   }
 
   openEditModal(article: Article) {
+    this.resetUploadState();
     this.editingArticleId = article.id;
     this.formData = {
       title: article.title,
@@ -935,6 +1009,8 @@ export class NewsListComponent implements OnInit {
   }
 
   saveArticle() {
+    if (this.uploadingImage) return;
+
     if (!this.formData.title || !this.formData.content) {
       this.showToast('Title and content are required', 'error');
       return;

@@ -25,28 +25,29 @@ function InlineLink({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-// [text](url) - the url may contain one level of (parentheses)
-const LINK_RE = /\[([^\]]+)\]\(((?:[^\s()]|\([^\s()]*\))+)\)/g;
+// **bold**, or [text](url) where the url may contain one level of (parentheses)
+const INLINE_RE = /\*\*(.+?)\*\*|\[([^\]]+)\]\(((?:[^\s()]|\([^\s()]*\))+)\)/g;
 
+/** Recursive, so bold can wrap a link ("**[words](url):**") and a link label can contain bold. */
 function renderInline(text: string): ReactNode[] {
   const nodes: ReactNode[] = [];
   let last = 0;
-  let key = 0;
-  const pushBold = (chunk: string) =>
-    chunk
-      .split(/\*\*(.+?)\*\*/g)
-      .forEach((part, i) => part && nodes.push(i % 2 ? <strong key={key++}>{part}</strong> : part));
 
-  for (const m of text.matchAll(LINK_RE)) {
-    pushBold(text.slice(last, m.index));
+  for (const m of text.matchAll(INLINE_RE)) {
+    const [match, bold, label, href] = m;
+    if (m.index > last) nodes.push(text.slice(last, m.index));
     nodes.push(
-      <InlineLink key={key++} href={m[2]}>
-        {m[1]}
-      </InlineLink>
+      bold !== undefined ? (
+        <strong key={m.index}>{renderInline(bold)}</strong>
+      ) : (
+        <InlineLink key={m.index} href={href}>
+          {renderInline(label)}
+        </InlineLink>
+      )
     );
-    last = m.index + m[0].length;
+    last = m.index + match.length;
   }
-  pushBold(text.slice(last));
+  if (last < text.length) nodes.push(text.slice(last));
   return nodes;
 }
 

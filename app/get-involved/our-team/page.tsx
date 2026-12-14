@@ -35,7 +35,8 @@ function TeamCard({
   themeColor: "pink" | "blue" | "purple";
   onClick: () => void;
 }) {
-  const [imgError, setImgError] = useState(false);
+  // Remember which picture failed, so a new picture for the same card is still shown
+  const [failedImage, setFailedImage] = useState("");
 
   const colorClasses = {
     purple: {
@@ -72,7 +73,7 @@ function TeamCard({
       className={`bg-white border border-zinc-200/80 rounded-3xl p-5 sm:p-6 flex flex-col justify-between shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 ${colorClasses.border} group cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-primary-pink/30 space-y-5`}
     >
       <div className="relative w-full aspect-square rounded-2xl overflow-hidden border border-zinc-150 bg-zinc-100 flex items-center justify-center shadow-2xs">
-        {member.image && !imgError ? (
+        {member.image && member.image !== failedImage ? (
           <Image
             src={member.image}
             alt={member.name}
@@ -80,7 +81,7 @@ function TeamCard({
             unoptimized={!canOptimizeImage(member.image)}
             className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            onError={() => setImgError(true)}
+            onError={() => setFailedImage(member.image)}
           />
         ) : (
           <div className="flex flex-col items-center justify-center text-zinc-400 p-4">
@@ -130,7 +131,7 @@ function MemberBioModal({
   themeColor: "pink" | "blue" | "purple";
   onClose: () => void;
 }) {
-  const [imgError, setImgError] = useState(false);
+  const [failedImage, setFailedImage] = useState("");
 
   useEffect(() => {
     if (!member) return;
@@ -169,14 +170,14 @@ function MemberBioModal({
         <div className="p-6 sm:p-8 pb-4 flex items-start justify-between border-b border-zinc-100 gap-4">
           <div className="flex items-center gap-4 sm:gap-5">
             <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 border-zinc-150 bg-zinc-100 shrink-0 shadow-xs">
-              {member.image && !imgError ? (
+              {member.image && member.image !== failedImage ? (
                 <Image
                   src={member.image}
                   alt={member.name}
                   fill
                   unoptimized={!canOptimizeImage(member.image)}
                   className="object-cover object-top"
-                  onError={() => setImgError(true)}
+                  onError={() => setFailedImage(member.image)}
                 />
               ) : (
                 <div className="flex flex-col items-center justify-center h-full text-zinc-400">
@@ -256,22 +257,20 @@ function TeamPageContent() {
   const tabParam = searchParams.get("tab") || "team-members";
   const isFirstMount = useRef(true);
 
+  // null while loading: showing the built-in list first would flash members who have been hidden
   const [dynamicTeam, setDynamicTeam] = useState<{
     teamMembers: TeamMember[];
     nepalBoard: TeamMember[];
     usBoard: TeamMember[];
-  }>({
-    teamMembers: teamMembersData,
-    nepalBoard: nepalBoardMembers,
-    usBoard: usBoardMembers,
-  });
+  } | null>(null);
 
   useEffect(() => {
     let mounted = true;
     fetch('/api/team')
       .then(r => r.json())
       .then(data => {
-        if (mounted && data.success && Array.isArray(data.team) && data.team.length > 0) {
+        if (!data.success || !Array.isArray(data.team)) throw new Error(data.error);
+        if (mounted) {
           const usB: TeamMember[] = [];
           const npB: TeamMember[] = [];
           const staff: TeamMember[] = [];
@@ -295,14 +294,21 @@ function TeamPageContent() {
           }
 
           setDynamicTeam({
-            teamMembers: staff.length > 0 ? staff : teamMembersData,
-            nepalBoard: npB.length > 0 ? npB : nepalBoardMembers,
-            usBoard: usB.length > 0 ? usB : usBoardMembers,
+            teamMembers: staff,
+            nepalBoard: npB,
+            usBoard: usB,
           });
         }
       })
       .catch(err => {
         console.warn('Using static team members fallback:', err);
+        if (mounted) {
+          setDynamicTeam({
+            teamMembers: teamMembersData,
+            nepalBoard: nepalBoardMembers,
+            usBoard: usBoardMembers,
+          });
+        }
       });
     return () => { mounted = false; };
   }, []);
@@ -330,7 +336,7 @@ function TeamPageContent() {
       colorHex: "#ED2E84",
       bgClass: "bg-primary-pink",
       activeColor: "pink" as const,
-      list: dynamicTeam.teamMembers,
+      list: dynamicTeam?.teamMembers ?? [],
     },
     {
       key: "nepal-board",
@@ -341,7 +347,7 @@ function TeamPageContent() {
       colorHex: "#1C8FA0",
       bgClass: "bg-secondary-blue",
       activeColor: "blue" as const,
-      list: dynamicTeam.nepalBoard,
+      list: dynamicTeam?.nepalBoard ?? [],
     },
     {
       key: "us-board",
@@ -352,7 +358,7 @@ function TeamPageContent() {
       colorHex: "#823A8C",
       bgClass: "bg-accent-purple",
       activeColor: "purple" as const,
-      list: dynamicTeam.usBoard,
+      list: dynamicTeam?.usBoard ?? [],
     },
   ];
 
@@ -407,6 +413,7 @@ function TeamPageContent() {
       </div>
 
       <div className="animate-in fade-in duration-300">
+        {!dynamicTeam && <p className="text-center py-20 text-zinc-500">Loading team...</p>}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {activeMembers.map((member) => (
             <TeamCard

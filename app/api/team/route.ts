@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { query } from '@/lib/db';
 import { getAuthUser, canWriteContent } from '@/lib/auth';
 import { jsonResponse, errorResponse, unauthorizedResponse, forbiddenResponse, handleOptions } from '@/lib/cors';
+import { withFullLinkedin, normalizeLinkedin } from '@/lib/linkedin';
 
 export async function OPTIONS() {
   return handleOptions();
@@ -13,7 +14,8 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const category = searchParams.get('category');
     const search = searchParams.get('search');
-    const all = searchParams.get('all') === 'true';
+    // Hidden (resigned) members are only listed for signed-in admins
+    const all = searchParams.get('all') === 'true' && !!getAuthUser(req);
 
     let sql = 'SELECT * FROM team_members WHERE 1=1';
     const params: any[] = [];
@@ -37,7 +39,7 @@ export async function GET(req: NextRequest) {
     const res = await query(sql, params);
     return jsonResponse({
       success: true,
-      team: res.rows,
+      team: res.rows.map(withFullLinkedin),
     });
   } catch (error: any) {
     console.error('Fetch team error:', error);
@@ -81,7 +83,7 @@ export async function POST(req: NextRequest) {
       `INSERT INTO team_members (id, name, role, category, image, bio, linkedin, sort_order, is_active)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, COALESCE($9, true))
       RETURNING *`,
-      [id, name, role, category, image || '/team/default.jpg', bio || '', linkedin || null, finalSortOrder, is_active]
+      [id, name, role, category, image || '/team/default.jpg', bio || '', normalizeLinkedin(linkedin) || null, finalSortOrder, is_active]
     );
 
     return jsonResponse({

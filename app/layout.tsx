@@ -19,6 +19,7 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://possiblehealth.org"),
   title: "Possible",
   description: "Possible is a collaboration advancing health innovation in Nepal through evidence-based integrated care models, co-designing, testing, and scaling community care systems.",
   keywords: ["Possible Health", "Nepal", "Community Health Workers", "Healthcare Innovation", "CHW", "Global Health", "Sambhav Nepal"],

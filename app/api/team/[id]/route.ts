@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { query } from '@/lib/db';
 import { getAuthUser, canWriteContent } from '@/lib/auth';
 import { jsonResponse, errorResponse, unauthorizedResponse, forbiddenResponse, handleOptions } from '@/lib/cors';
+import { withFullLinkedin, normalizeLinkedin } from '@/lib/linkedin';
 
 export async function OPTIONS() {
   return handleOptions();
@@ -16,12 +17,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       'SELECT * FROM team_members WHERE id = $1 OR LOWER(id) = LOWER($1)',
       [decodedId]
     );
-    if (res.rows.length === 0) {
+    const member = res.rows[0];
+    if (!member || (!member.is_active && !getAuthUser(req))) {
       return errorResponse('Team member not found', 404);
     }
     return jsonResponse({
       success: true,
-      member: res.rows[0],
+      member: withFullLinkedin(member),
     });
   } catch (error: any) {
     return errorResponse(error.message || 'Server error', 500);
@@ -58,7 +60,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
         updated_at = CURRENT_TIMESTAMP
       WHERE id = $9
       RETURNING *`,
-      [name, role, category, image, bio, linkedin, sort_order, is_active, id]
+      [name, role, category, image, bio, normalizeLinkedin(linkedin), sort_order, is_active, id]
     );
 
     if (res.rows.length === 0) {

@@ -3,13 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { TeamMember } from '../../core/models';
-import { environment } from '../../../environments/environment';
+import { siteImageSrc } from '../../core/utils/image';
 
 const MAX_PHOTO_BYTES = 1024 * 1024;
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-
-/** The website that serves paths such as /team/photo.jpg; the admin portal has its own origin */
-const SITE_ORIGIN = environment.apiUrl.replace(/\/api\/?$/, '');
 
 @Component({
   selector: 'app-team-list',
@@ -137,6 +134,7 @@ const SITE_ORIGIN = environment.apiUrl.replace(/\/api\/?$/, '');
                 <td>
                   <div class="member-info">
                     <strong class="member-name">{{ m.name }}</strong>
+                    <span *ngIf="m.is_active === false" class="badge badge-warning">Hidden from website</span>
                     <span class="member-role">{{ m.role }}</span>
                   </div>
                 </td>
@@ -303,6 +301,13 @@ const SITE_ORIGIN = environment.apiUrl.replace(/\/api\/?$/, '');
                   [(ngModel)]="formData.bio"
                   placeholder="Summary of experience, degrees, qualifications, and focus areas..."
                 ></textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="visibility-label">
+                  <input type="checkbox" name="is_active" [(ngModel)]="formData.is_active" />
+                  <span>Show on public website (untick for resigned staff)</span>
+                </label>
               </div>
             </div>
 
@@ -546,6 +551,8 @@ const SITE_ORIGIN = environment.apiUrl.replace(/\/api\/?$/, '');
 
     .empty-state { text-align: center; padding: 3rem !important; color: var(--text-muted); }
 
+    .visibility-label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; cursor: pointer; }
+
     .photo-row { display: flex; align-items: flex-start; gap: 1rem; }
     .photo-preview {
       width: 72px;
@@ -681,7 +688,8 @@ export class TeamListComponent implements OnInit {
       category: 'nepal_board',
       image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&h=400&q=80',
       bio: '',
-      linkedin: ''
+      linkedin: '',
+      is_active: true
     };
     this.resetPhotoState();
     this.isModalOpen = true;
@@ -699,11 +707,7 @@ export class TeamListComponent implements OnInit {
     this.editingId = null;
   }
 
-  imageSrc(image?: string): string {
-    const value = image?.trim() ?? '';
-    if (!value || /^(https?:|data:|\/\/)/i.test(value)) return value;
-    return `${SITE_ORIGIN}/${value.replace(/^\//, '')}`;
-  }
+  readonly imageSrc = siteImageSrc;
 
   /** Set when the field holds a LinkedIn web page rather than a picture */
   get isLinkedInPage(): boolean {
