@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
       customer_email: email,
       // "Card" restricts to cards; "Bank Transfer" lets Stripe offer the other
       // methods enabled on the account (e.g. ACH) instead of hard-coding one.
-      ...(paymentMethod === 'card' ? { payment_method_types: ['card' as const] } : {}),
+      ...(paymentMethod === 'card' ? { allowed_payment_method_types: ['card' as const] } : {}),
       line_items: [
         {
           quantity: 1,
