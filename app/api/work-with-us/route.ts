@@ -3,6 +3,8 @@ import { query } from '@/lib/db';
 import { getAuthUser, canWriteContent, logAudit } from '@/lib/auth';
 import { jsonResponse, errorResponse, unauthorizedResponse, forbiddenResponse, handleOptions } from '@/lib/cors';
 import { isValidApplyLink, APPLY_LINK_ERROR } from '@/lib/apply-link';
+import { resolvePdfLink } from '@/lib/vacancies';
+import { ensureVacancyPdfSchema } from '@/lib/vacancy-pdfs';
 
 export async function OPTIONS() {
   return handleOptions();
@@ -70,6 +72,11 @@ export async function POST(req: NextRequest) {
       description,
       requirements,
       link_url,
+      pdf_url,
+      reports_to,
+      works_with,
+      responsibilities,
+      application_process,
       image_url,
       deadline,
       sort_order = 0,
@@ -85,10 +92,16 @@ export async function POST(req: NextRequest) {
       return errorResponse(`Invalid Link / Apply URL. ${APPLY_LINK_ERROR}`, 400);
     }
 
+    const cleanPdfUrl = typeof pdf_url === 'string' ? pdf_url.trim() : '';
+    if (cleanPdfUrl && !resolvePdfLink(cleanPdfUrl)) {
+      return errorResponse('Invalid PDF link. Upload a PDF or enter a full URL (https://...).', 400);
+    }
+
+    await ensureVacancyPdfSchema();
     const res = await query(
       `INSERT INTO work_with_us_items
-       (section_type, title, subtitle, department, location, employment_type, description, requirements, link_url, image_url, deadline, sort_order, is_published)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+       (section_type, title, subtitle, department, location, employment_type, description, requirements, link_url, image_url, deadline, sort_order, is_published, pdf_url, reports_to, works_with, responsibilities, application_process)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
        RETURNING *`,
       [
         section_type,
@@ -104,6 +117,11 @@ export async function POST(req: NextRequest) {
         deadline || null,
         parseInt(sort_order, 10) || 0,
         !!is_published,
+        cleanPdfUrl || null,
+        reports_to || null,
+        works_with || null,
+        responsibilities || null,
+        application_process || null,
       ]
     );
 

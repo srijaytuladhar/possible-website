@@ -337,6 +337,12 @@ export class ApiService {
   }
 
   // --- FILE UPLOAD ---
+  uploadVacancyPdf(file: File): Observable<{ success: boolean; url: string }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<{ success: boolean; url: string }>(`${this.baseUrl}/vacancy-pdf`, formData);
+  }
+
   uploadFile(file: File): Observable<{ success: boolean; url: string; filename: string; size: number; mimeType: string }> {
     const formData = new FormData();
     formData.append('file', file);

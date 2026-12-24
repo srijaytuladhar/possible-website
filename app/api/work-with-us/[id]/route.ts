@@ -3,6 +3,8 @@ import { query } from '@/lib/db';
 import { getAuthUser, canWriteContent, logAudit } from '@/lib/auth';
 import { jsonResponse, errorResponse, unauthorizedResponse, forbiddenResponse, handleOptions } from '@/lib/cors';
 import { isValidApplyLink, APPLY_LINK_ERROR } from '@/lib/apply-link';
+import { resolvePdfLink } from '@/lib/vacancies';
+import { ensureVacancyPdfSchema } from '@/lib/vacancy-pdfs';
 
 export async function OPTIONS() {
   return handleOptions();
@@ -61,11 +63,25 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       }
       link_url = cleanLinkUrl || null;
     }
+    // The column does not exist until the first write after this feature is deployed
+    let pdf_url = current.pdf_url ?? null;
+    if (body.pdf_url !== undefined) {
+      const cleanPdfUrl = typeof body.pdf_url === 'string' ? body.pdf_url.trim() : '';
+      if (cleanPdfUrl && !resolvePdfLink(cleanPdfUrl)) {
+        return errorResponse('Invalid PDF link. Upload a PDF or enter a full URL (https://...).', 400);
+      }
+      pdf_url = cleanPdfUrl || null;
+    }
+    const reports_to = body.reports_to !== undefined ? body.reports_to : current.reports_to;
+    const works_with = body.works_with !== undefined ? body.works_with : current.works_with;
+    const responsibilities = body.responsibilities !== undefined ? body.responsibilities : current.responsibilities;
+    const application_process = body.application_process !== undefined ? body.application_process : current.application_process;
     const image_url = body.image_url !== undefined ? body.image_url : current.image_url;
     const deadline = body.deadline !== undefined ? body.deadline : current.deadline;
     const sort_order = body.sort_order !== undefined ? parseInt(body.sort_order, 10) : current.sort_order;
     const is_published = body.is_published !== undefined ? Boolean(body.is_published) : current.is_published;
 
+    await ensureVacancyPdfSchema();
     const res = await query(
       `UPDATE work_with_us_items SET
         section_type = $1,
@@ -81,6 +97,11 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
         deadline = $11,
         sort_order = $12,
         is_published = $13,
+        pdf_url = $15,
+        reports_to = $16,
+        works_with = $17,
+        responsibilities = $18,
+        application_process = $19,
         updated_at = CURRENT_TIMESTAMP
        WHERE id = $14
        RETURNING *`,
@@ -99,6 +120,11 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
         sort_order,
         is_published,
         id,
+        pdf_url,
+        reports_to,
+        works_with,
+        responsibilities,
+        application_process,
       ]
     );
 

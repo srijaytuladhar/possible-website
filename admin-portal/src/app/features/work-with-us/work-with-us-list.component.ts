@@ -269,6 +269,36 @@ import { WorkWithUsItem } from '../../core/models';
                 ></textarea>
               </div>
 
+              <div class="form-group" *ngIf="isPostingType(formData.section_type)">
+                <label class="form-label">Reports To</label>
+                <input
+                  type="text"
+                  class="form-input"
+                  [(ngModel)]="formData.reports_to"
+                  placeholder="e.g. Finance and Admin Assistant"
+                />
+              </div>
+
+              <div class="form-group" *ngIf="isPostingType(formData.section_type)">
+                <label class="form-label">Works Closely With</label>
+                <input
+                  type="text"
+                  class="form-input"
+                  [(ngModel)]="formData.works_with"
+                  placeholder="e.g. Research and Innovation team"
+                />
+              </div>
+
+              <div class="form-group full-width" *ngIf="isPostingType(formData.section_type)">
+                <label class="form-label">Areas of Responsibility</label>
+                <textarea
+                  rows="4"
+                  class="form-input"
+                  [(ngModel)]="formData.responsibilities"
+                  placeholder="One responsibility per line; they are numbered on the website"
+                ></textarea>
+              </div>
+
               <div class="form-group full-width" *ngIf="isPostingType(formData.section_type)">
                 <label class="form-label">Requirements & Qualifications</label>
                 <textarea
@@ -277,6 +307,41 @@ import { WorkWithUsItem } from '../../core/models';
                   [(ngModel)]="formData.requirements"
                   placeholder="Education, experience, competencies..."
                 ></textarea>
+              </div>
+
+              <div class="form-group full-width" *ngIf="isPostingType(formData.section_type)">
+                <label class="form-label">Application Process</label>
+                <textarea
+                  rows="4"
+                  class="form-input"
+                  [(ngModel)]="formData.application_process"
+                  placeholder="Leave blank for the standard wording, built from the Apply link/email and the deadline"
+                ></textarea>
+              </div>
+
+              <div class="form-group full-width" *ngIf="isPostingType(formData.section_type)">
+                <label class="form-label" for="wwu-pdf-url">Full Vacancy PDF</label>
+                <div class="image-upload-row">
+                  <input
+                    id="wwu-pdf-url"
+                    type="text"
+                    class="form-input flex-1"
+                    [(ngModel)]="formData.pdf_url"
+                    placeholder="Upload a PDF, or paste a link (https://...)"
+                  />
+                  <label class="btn btn-secondary file-upload-label">
+                    <span>Upload PDF</span>
+                    <input type="file" accept="application/pdf" (change)="onPdfSelected($event)" style="display: none;" />
+                  </label>
+                </div>
+                <div *ngIf="uploadingPdf" class="uploading-indicator">
+                  <span class="spinner-small"></span>
+                  <span>Uploading PDF...</span>
+                </div>
+                <div class="field-hint">
+                  Adds a "Read the full job description here" button. With a PDF, keep the description short:
+                  the requirements are left to the PDF and not shown on the website. Maximum 4 MB.
+                </div>
               </div>
 
               <div class="form-group full-width">
@@ -352,7 +417,7 @@ import { WorkWithUsItem } from '../../core/models';
 
           <div class="modal-footer">
             <button class="btn btn-secondary" (click)="closeModal()">Cancel</button>
-            <button class="btn btn-primary" (click)="saveItem()" [disabled]="saving">
+            <button class="btn btn-primary" (click)="saveItem()" [disabled]="saving || uploadingPdf">
               <span *ngIf="saving" class="spinner-small"></span>
               <span>{{ saving ? 'Saving...' : (editingId ? 'Update Item' : 'Create Item') }}</span>
             </button>
@@ -530,6 +595,7 @@ export class WorkWithUsListComponent implements OnInit {
   loading = false;
   saving = false;
   uploadingFile = false;
+  uploadingPdf = false;
   searchQuery = '';
   selectedType = 'all';
 
@@ -555,6 +621,11 @@ export class WorkWithUsListComponent implements OnInit {
     description: '',
     requirements: '',
     link_url: '',
+    pdf_url: '',
+    reports_to: '',
+    works_with: '',
+    responsibilities: '',
+    application_process: '',
     image_url: '',
     deadline: '',
     sort_order: 0,
@@ -659,6 +730,11 @@ export class WorkWithUsListComponent implements OnInit {
       description: '',
       requirements: '',
       link_url: 'https://possiblehealth.org/contact-us',
+      pdf_url: '',
+      reports_to: '',
+      works_with: '',
+      responsibilities: '',
+      application_process: '',
       image_url: '',
       deadline: 'Rolling basis',
       sort_order: this.items.length + 1,
@@ -700,6 +776,34 @@ export class WorkWithUsListComponent implements OnInit {
       error: (err) => {
         this.uploadingFile = false;
         this.showToast(err.error?.error || 'Image upload failed', 'error');
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  onPdfSelected(event: any) {
+    const file = event.target.files?.[0];
+    event.target.value = ''; // lets the same file be picked again after an error
+    if (!file) return;
+    if (file.size >= 4 * 1024 * 1024) {
+      this.showToast('PDF must be smaller than 4 MB', 'error');
+      return;
+    }
+
+    const form = this.formData;
+    this.uploadingPdf = true;
+    this.apiService.uploadVacancyPdf(file).subscribe({
+      next: (res) => {
+        this.uploadingPdf = false;
+        if (res.success) {
+          form.pdf_url = res.url;
+          this.showToast('PDF uploaded. Save the item to publish it.', 'success');
+        }
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        this.uploadingPdf = false;
+        this.showToast(err.error?.error || 'PDF upload failed', 'error');
         this.cdr.markForCheck();
       }
     });

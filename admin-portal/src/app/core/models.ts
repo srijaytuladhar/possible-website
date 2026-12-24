@@ -37,6 +37,11 @@ export interface WorkWithUsItem {
   description: string;
   requirements?: string;
   link_url?: string;
+  pdf_url?: string;
+  reports_to?: string;
+  works_with?: string;
+  responsibilities?: string;
+  application_process?: string;
   image_url?: string;
   deadline?: string;
   sort_order: number;
