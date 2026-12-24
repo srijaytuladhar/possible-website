@@ -56,7 +56,7 @@ export default async function VacancyPage({ params }: Props) {
       >
         <ArrowLeft className="h-5 w-5 stroke-[2.5]" />
       </Link>
-      <VacancyCard vacancy={vacancy} standalone />
+      <VacancyCard vacancy={vacancy} />
     </div>
   );
 }

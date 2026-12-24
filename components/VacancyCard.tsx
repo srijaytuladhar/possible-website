@@ -1,5 +1,4 @@
 import { Fragment, ReactNode } from "react";
-import Link from "next/link";
 import ShareButtons from "@/components/ShareButtons";
 import { resolveApplyLink } from "@/lib/apply-link";
 import { Vacancy, resolvePdfLink, vacancyPath } from "@/lib/vacancies";
@@ -67,7 +66,7 @@ function applicationProcess(vacancy: Vacancy): ReactNode {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-3">
-      <h3 className="text-[17px] font-normal uppercase text-primary-pink">{title}</h3>
+      <h2 className="text-[17px] font-normal uppercase text-primary-pink">{title}</h2>
       {children}
     </section>
   );
@@ -86,9 +85,8 @@ function Fact({ label, value }: { label: string; value?: string | null }) {
  * One vacancy announcement. A PDF holds the full job description, so the requirements are only
  * shown here when there is no PDF.
  */
-export default function VacancyCard({ vacancy, standalone = false }: { vacancy: Vacancy; standalone?: boolean }) {
+export default function VacancyCard({ vacancy }: { vacancy: Vacancy }) {
   const pdfHref = resolvePdfLink(vacancy.pdf_url);
-  const Heading = standalone ? "h1" : "h2";
   const process = applicationProcess(vacancy);
   // Admins may type their own numbers or bullets; the list adds numbers itself
   const responsibilities = (vacancy.responsibilities ?? "")
@@ -98,9 +96,7 @@ export default function VacancyCard({ vacancy, standalone = false }: { vacancy: 
 
   return (
     <article className="space-y-6 text-[15px] leading-relaxed font-light text-zinc-800">
-      <Heading className="text-center text-2xl sm:text-4xl font-extralight uppercase text-zinc-950">
-        {standalone ? vacancy.title : <Link href={vacancyPath(vacancy)} className="hover:underline">{vacancy.title}</Link>}
-      </Heading>
+      <h1 className="text-center text-2xl sm:text-4xl font-extralight uppercase text-zinc-950">{vacancy.title}</h1>
 
       <Section title="Position Description">
         <p className="whitespace-pre-line">{vacancy.description}</p>

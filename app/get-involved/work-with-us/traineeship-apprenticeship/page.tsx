@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import VacancyCard from "@/components/VacancyCard";
+import VacancyList from "@/components/VacancyList";
 import type { Vacancy } from "@/lib/vacancies";
 import { ArrowLeft } from "lucide-react";
 
@@ -54,11 +54,7 @@ export default function TraineeshipApprenticeshipPage() {
 
       {/* Opportunities List or Fallback Block */}
       {!loading && opportunities.length > 0 ? (
-        <div className="space-y-16 divide-y divide-zinc-200 [&>*+*]:pt-16">
-          {opportunities.map((opp) => (
-            <VacancyCard key={opp.id} vacancy={opp} />
-          ))}
-        </div>
+        <VacancyList vacancies={opportunities} />
       ) : (
         <div className="p-12 bg-zinc-50 border border-zinc-200/60 rounded-3xl text-center space-y-3">
           <p className="text-[20px] font-medium text-zinc-500">
