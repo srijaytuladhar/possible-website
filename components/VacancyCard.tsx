@@ -1,4 +1,5 @@
 import { Fragment, ReactNode } from "react";
+import PdfPopup from "@/components/PdfPopup";
 import ShareButtons from "@/components/ShareButtons";
 import { resolveApplyLink } from "@/lib/apply-link";
 import { Vacancy, resolvePdfLink, vacancyPath } from "@/lib/vacancies";
@@ -125,14 +126,13 @@ export default function VacancyCard({ vacancy }: { vacancy: Vacancy }) {
 
       {pdfHref && (
         <div className="flex justify-center pt-4">
-          <a
+          <PdfPopup
             href={pdfHref}
-            target="_blank"
-            rel="noopener noreferrer"
+            title={vacancy.title}
             className="bg-primary-pink px-10 py-5 text-center text-[15px] font-normal uppercase tracking-wide text-white hover:bg-primary-pink/90 transition-colors"
           >
             Read the full job description here
-          </a>
+          </PdfPopup>
         </div>
       )}
 
